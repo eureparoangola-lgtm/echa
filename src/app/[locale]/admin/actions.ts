@@ -1,5 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { notifyCustomerStatus } from "@/lib/push";
 import { userClient } from "@/lib/supabase/server";
 import { BOOKING_STATUSES, type BookingStatus } from "@/lib/types";
 
@@ -10,8 +12,17 @@ export async function updateBookingStatus(fd: FormData) {
   const status = String(fd.get("status") ?? "") as BookingStatus;
   if (!id || !BOOKING_STATUSES.includes(status)) return;
   const db = await userClient();
-  const { error } = await db.from("bookings").update({ status }).eq("id", id);
+  const { data, error } = await db
+    .from("bookings")
+    .update({ status })
+    .eq("id", id)
+    .select("reference, user_id")
+    .maybeSingle();
   if (error) console.error("updateBookingStatus:", error.message);
+  if (data?.user_id) {
+    const { reference, user_id } = data;
+    after(() => notifyCustomerStatus({ userId: user_id, reference, status }));
+  }
   revalidatePath("/[locale]/admin", "page");
 }
 

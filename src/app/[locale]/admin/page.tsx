@@ -7,6 +7,9 @@ import { formatDateTime, formatKz } from "@/lib/format";
 import { whatsappTo } from "@/lib/whatsapp";
 import { BOOKING_STATUSES, type Booking, type BookingStatus } from "@/lib/types";
 import { AdminLogin } from "@/components/AdminLogin";
+import { NotificationToggle } from "@/components/NotificationToggle";
+import { VapidGenerator } from "@/components/VapidGenerator";
+import { pushConfigured } from "@/lib/push";
 import { StatusBadge } from "@/components/StatusBadge";
 import { signOut, updateBookingStatus, updateStaffNotes } from "./actions";
 
@@ -54,6 +57,10 @@ export default async function AdminPage({ params, searchParams }: PageProps<"/[l
         </form>
       }
     >
+      {!pushConfigured() && staff.role === "admin" && <VapidGenerator />}
+      <div className="mb-6">
+        <NotificationToggle hint="staff" showTest />
+      </div>
       <div className="flex flex-wrap gap-2">
         <Link href="/admin" className={`chip ${!filter ? "border-navy bg-navy text-white" : "border-slate-300"}`}>{t("admin.filterAll")}</Link>
         {BOOKING_STATUSES.map((s) => (

@@ -8,10 +8,11 @@ const intl = createIntlMiddleware(routing);
 export default async function proxy(request: NextRequest) {
   const response = intl(request);
 
-  // Keep the staff session fresh for the back office. Customers do not need an account.
+  // Keep signed-in sessions (customers and staff) fresh. Visitors without a Supabase cookie skip this.
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (url && key && request.nextUrl.pathname.includes("/admin")) {
+  const hasSession = request.cookies.getAll().some((c) => c.name.startsWith("sb-"));
+  if (url && key && hasSession) {
     const supabase = createServerClient(url, key, {
       cookies: {
         getAll: () => request.cookies.getAll(),

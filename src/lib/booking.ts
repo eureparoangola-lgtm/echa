@@ -13,7 +13,8 @@ export type BookingErrorKey =
   | "address"
   | "consent"
   | "vehicle"
-  | "selfDrive";
+  | "selfDrive"
+  | "auth";
 
 const optionalText = (max: number) =>
   z

@@ -14,7 +14,8 @@
     "menu": "Menu",
     "close": "Close",
     "language": "Language",
-    "switchTo": "Português"
+    "switchTo": "Português",
+    "account": "My account"
   },
   "common": {
     "perDay": "day",
@@ -186,8 +187,12 @@
       "address": "Enter the address.",
       "consent": "Accept the terms to continue.",
       "vehicle": "Car not found.",
-      "selfDrive": "This car is only available with a driver."
-    }
+      "selfDrive": "This car is only available with a driver.",
+      "auth": "Confirm your phone number to send the request."
+    },
+    "verifyTitle": "Confirm your phone",
+    "verifyText": "To send the request, confirm your number. It takes less than a minute.",
+    "verifiedAs": "Phone confirmed: {phone}"
   },
   "confirmation": {
     "title": "Request received",
@@ -198,7 +203,8 @@
     "next3": "On the day, we deliver the car to the place you chose.",
     "keep": "Keep the reference to follow your booking.",
     "manage": "Follow my booking",
-    "whatsapp": "Talk to our team"
+    "whatsapp": "Talk to our team",
+    "notifyTitle": "Want to be notified?"
   },
   "manage": {
     "title": "Manage booking",
@@ -275,10 +281,79 @@
     "staffNotes": "Internal notes",
     "saveNotes": "Save",
     "saved": "Saved",
-    "openWhatsapp": "WhatsApp"
+    "openWhatsapp": "WhatsApp",
+    "vapidTitle": "Set up notifications",
+    "vapidText": "Generate the keys, copy them into the Vercel environment variables and redeploy. The keys are created in this browser and are not sent anywhere.",
+    "vapidGenerate": "Generate keys",
+    "copy": "Copy",
+    "copied": "Copied"
   },
   "pwa": {
     "install": "Install the app",
-    "installHint": "Add E.CHABANGO to your home screen to book faster."
+    "installHint": "Add E.CHABANGO to your home screen to book faster.",
+    "iosTitle": "Install the E.CHABANGO app",
+    "iosStep1": "Tap Share",
+    "iosStep2": "Choose “Add to Home Screen”",
+    "later": "Not now"
+  },
+  "auth": {
+    "title": "Sign in or create an account",
+    "subtitle": "All you need is your phone number. We send you a code by SMS.",
+    "phone": "Phone number",
+    "sendCode": "Get code by SMS",
+    "sending": "Sending…",
+    "codeSent": "We sent a code to {phone}.",
+    "code": "Code",
+    "codeHint": "On Android the code fills in by itself. On iPhone, tap the code shown above the keyboard.",
+    "verifying": "Checking…",
+    "resend": "Send the code again",
+    "resendIn": "Send again in {seconds}s",
+    "changeNumber": "Change number",
+    "name": "What is your name?",
+    "continue": "Continue",
+    "errors": {
+      "phone": "Invalid phone number.",
+      "send": "We could not send the SMS. Try again in a minute.",
+      "code": "Wrong or expired code.",
+      "name": "Enter your name.",
+      "notConfigured": "Sign-in is not available yet."
+    }
+  },
+  "account": {
+    "title": "My account",
+    "hello": "Hello, {name}",
+    "bookings": "My bookings",
+    "empty": "You have no bookings yet.",
+    "logout": "Sign out"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "enable": "Turn on notifications",
+    "enabled": "Notifications are on for this device",
+    "disable": "Turn off",
+    "blocked": "Notifications are blocked. Allow them for this site in your browser settings.",
+    "unsupported": "This browser does not support notifications.",
+    "iosInstall": "On iPhone, first add the app to your Home Screen and open it from the icon to get notifications.",
+    "customerHint": "Know as soon as your booking is confirmed and when your car is on its way.",
+    "staffHint": "Get an alert on this device every time a new booking arrives.",
+    "notConfigured": "Notifications are not set up yet.",
+    "test": "Send a test notification",
+    "testSent": "Sent. It should appear in a few seconds.",
+    "error": "We could not turn on notifications. Try again."
+  },
+  "push": {
+    "newBookingTitle": "New booking {reference}",
+    "newBookingBody": "{name} · {service} · {date}",
+    "statusTitle": "Booking {reference}",
+    "status": {
+      "requested": "We received your request.",
+      "confirmed": "Your booking is confirmed. We will send the payment details shortly.",
+      "paid": "Payment received. Thank you!",
+      "in_progress": "Your booking is in progress. Have a good trip!",
+      "completed": "Thank you for travelling with E.CHABANGO.",
+      "cancelled": "Your booking was cancelled."
+    },
+    "testTitle": "E.CHABANGO",
+    "testBody": "Notifications are working."
   }
 }

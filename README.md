@@ -6,8 +6,11 @@ Bilingual (Português / English) booking app for E.CHABANGO Rent-a-Car, Luanda. 
 
 - **Home, fleet, vehicle pages, services, company, contacts** in PT (default, `/`) and EN (`/en`). Visitors whose browser asks for English get English automatically.
 - **Fleet of 26 vehicles** with prices and photos from echabango.com/frota, filters by category and "self-drive only".
+- **Phone sign-up with SMS code**, read automatically on Android and offered by the keyboard on iPhone. A verified number is needed to book.
+- **Install banner** for the home screen, and **push notifications** for staff (new bookings) and customers (status changes).
 - **Booking request** for the five services: self-drive, with driver, executive transfer, weddings and events, protocol service. It includes delivery address or airport with flight number, special requests, company NIF and a live price estimate.
 - **Booking reference** (`ECH-XXXXXX`) and a confirmation page.
+- **My account** (`/conta`): the customer's bookings and notification switch.
 - **Manage booking**: the customer looks it up by reference and phone.
 - **Back office** at `/admin` for staff: bookings list, status changes (requested → confirmed → paid → in progress → completed / cancelled), internal notes and a WhatsApp link to the customer. Every status change is logged.
 - **Demo mode**: without Supabase keys, the fleet comes from `src/lib/fleet-data.ts` and booking requests are sent to E.CHABANGO by WhatsApp.
@@ -36,6 +39,33 @@ npm run build
    ```
 4. Copy **Project URL**, **anon key** and **service_role key** from **Project Settings → API** into the environment variables below.
 
+## Phone sign-in (SMS code)
+
+Customers sign in with their phone number and a 6-digit SMS code; a verified number is needed to send a booking.
+The code fills in by itself on Android (Chrome reads the SMS) and is offered above the keyboard on iPhone, then it is submitted automatically.
+
+1. Run `supabase/migrations/20261219000000_customers_push.sql` in the SQL Editor (new query), like the first migration.
+2. **Authentication → Sign In / Providers → Phone**: turn it on and choose an SMS provider. Use **Twilio** (Programmable Messaging) or MessageBird/Vonage, **not Twilio Verify**: Verify writes its own message, which breaks the automatic reading of the code.
+3. Set the **SMS message** to exactly this, with the domain the app runs on (the address bar without `https://`):
+   ```
+   O seu código E.CHABANGO: {{ .Code }}
+
+   @echabango.com #{{ .Code }}
+   ```
+   Android only fills the code in when that last line matches the site's domain. While the app is on a Vercel address, use that one (e.g. `@echa.vercel.app #{{ .Code }}`) and change it when echabango.com points to Vercel.
+4. To try it without paying for SMS, add a **test phone number** with a fixed code on the same page.
+5. **Authentication → URL Configuration**: set the Site URL to the app's address.
+
+Notes: SMS to Angola (+244) costs per message, and the provider may ask to register a sender name such as "ECHABANGO". Supabase limits how often codes can be sent; the app waits 60 seconds before offering to resend.
+
+## Notifications and the installable app
+
+- **Keys:** sign in at `/admin` as an admin. While notifications are not set up, the page shows **Generate keys**. Copy both values into Vercel as `NEXT_PUBLIC_VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`, then **redeploy**. Keep the private key secret, and keep the same pair afterwards: a new pair cancels every existing subscription.
+- **Staff:** each staff member opens `/admin` on their phone or computer and taps **Ativar notificações** to be alerted of every new booking.
+- **Customers:** they turn notifications on after booking or in **A minha conta**, and are notified when a booking is confirmed, paid, in progress, completed or cancelled.
+- **Install:** phones get a banner inviting them to install the app. Android shows an Install button. iPhone has no install button (Apple's rule), so the banner shows the two Share-menu steps.
+- **iPhone:** notifications work on iOS 16.4 or newer, and only after the app is added to the Home Screen and opened from its icon. The app explains this on iPhone.
+
 ## Deploy on Vercel
 
 1. **Add New → Project**, import this GitHub repository. Framework: Next.js (detected).
@@ -48,6 +78,8 @@ npm run build
    | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service_role key (server only, keep secret) |
    | `NEXT_PUBLIC_SITE_URL` | e.g. `https://echabango.com` |
    | `DRIVER_FEE_PER_DAY_KZ` | Driver fee per day in Kz, or empty for "to be confirmed" |
+   | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Push public key (see Notifications) |
+   | `VAPID_PRIVATE_KEY` | Push private key (server only, keep secret) |
 
 3. Deploy. Then **Settings → Domains** to point echabango.com at it when E.CHABANGO is ready.
 

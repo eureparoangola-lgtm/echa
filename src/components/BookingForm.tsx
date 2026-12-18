@@ -10,17 +10,21 @@ import { defaultRange, fromLuandaInput } from "@/lib/dates";
 import { formatKz } from "@/lib/format";
 import { whatsappLink } from "@/lib/whatsapp";
 import { SERVICE_ICONS } from "./serviceIcons";
+import { PhoneLogin } from "./PhoneLogin";
+import { ShieldCheck } from "lucide-react";
 
 type Props = {
   fleet: Vehicle[];
   driverFeePerDay: number | null;
   live: boolean;
+  /** Signed-in customer. When the app is live, a verified phone is required to book. */
+  customer: { name: string; phone: string } | null;
   initial: { service: Service; vehicle: string; start?: string; end?: string };
 };
 
 const AIRPORTS: Location[] = ["airport_aiaan", "airport_4fev"];
 
-export function BookingForm({ fleet, driverFeePerDay, live, initial }: Props) {
+export function BookingForm({ fleet, driverFeePerDay, live, customer, initial }: Props) {
   const t = useTranslations();
   const locale = useLocale();
   const [state, action, pending] = useActionState<BookingState, FormData>(createBooking, { status: "idle" });
@@ -35,6 +39,7 @@ export function BookingForm({ fleet, driverFeePerDay, live, initial }: Props) {
   const [ret, setRet] = useState<Location>("address");
 
   const vehicle = fleet.find((v) => v.slug === vehicleSlug) ?? null;
+  const needsLogin = live && !customer;
   const vehicleBlocked = service === "self_drive" && vehicle != null && !vehicle.selfDrive;
   const extras = EXTRAS_BY_SERVICE[service];
 
@@ -175,15 +180,32 @@ export function BookingForm({ fleet, driverFeePerDay, live, initial }: Props) {
 
         <fieldset className="grid gap-4 sm:grid-cols-2">
           <legend className="mb-3 text-lg font-bold text-navy">{t("booking.stepYou")}</legend>
-          <label className="sm:col-span-2">
-            <span className="label">{t("booking.name")}</span>
-            <input name="name" className="field" autoComplete="name" required minLength={2} maxLength={120} />
-          </label>
-          <label>
-            <span className="label">{t("booking.phone")}</span>
-            <input name="phone" type="tel" className="field" autoComplete="tel" placeholder="9XX XXX XXX" required maxLength={30} />
-            <span className="mt-1 block text-xs text-slate-500">{t("booking.phoneHint")}</span>
-          </label>
+          {needsLogin ? (
+            <div className="rounded-2xl border border-brand/30 bg-brand/5 p-4 sm:col-span-2">
+              <p className="font-bold text-navy">{t("booking.verifyTitle")}</p>
+              <p className="mb-2 text-sm text-slate-600">{t("booking.verifyText")}</p>
+              <PhoneLogin compact />
+            </div>
+          ) : (
+            <>
+              <label className="sm:col-span-2">
+                <span className="label">{t("booking.name")}</span>
+                <input name="name" className="field" autoComplete="name" defaultValue={customer?.name ?? ""} required minLength={2} maxLength={120} />
+              </label>
+              {customer ? (
+                <p className="flex items-center gap-2 text-sm font-medium text-emerald-700 sm:col-span-2">
+                  <ShieldCheck size={18} /> {t("booking.verifiedAs", { phone: customer.phone })}
+                  <input type="hidden" name="phone" value={customer.phone} />
+                </p>
+              ) : (
+                <label>
+                  <span className="label">{t("booking.phone")}</span>
+                  <input name="phone" type="tel" className="field" autoComplete="tel" placeholder="9XX XXX XXX" required maxLength={30} />
+                  <span className="mt-1 block text-xs text-slate-500">{t("booking.phoneHint")}</span>
+                </label>
+              )}
+            </>
+          )}
           <label>
             <span className="label">{t("booking.email")}</span>
             <input name="email" type="email" className="field" autoComplete="email" maxLength={200} />
@@ -257,7 +279,7 @@ export function BookingForm({ fleet, driverFeePerDay, live, initial }: Props) {
               {t("booking.sendWhatsapp")}
             </a>
           ) : (
-            <button type="submit" disabled={pending || vehicleBlocked} className="btn-primary mt-5 w-full">
+            <button type="submit" disabled={pending || vehicleBlocked || needsLogin} className="btn-primary mt-5 w-full">
               {pending ? t("booking.submitting") : t("booking.submit")}
             </button>
           )}

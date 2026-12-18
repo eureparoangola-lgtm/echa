@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import { Menu, X, Phone } from "lucide-react";
+import { Menu, X, Phone, UserRound } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { BUSINESS } from "@/lib/business";
 
@@ -53,8 +53,13 @@ export function Header() {
           >
             {other}
           </Link>
-          <Link href="/reserva" className="hidden text-sm text-white/85 hover:text-cyan md:inline">
-            {t("manage")}
+          <Link
+            href="/conta"
+            className="rounded-full p-2 text-white/85 hover:bg-white/10 hover:text-cyan"
+            aria-label={t("account")}
+            title={t("account")}
+          >
+            <UserRound size={20} />
           </Link>
           <Link href="/reservar" className="btn-primary hidden py-2 sm:inline-flex">
             {t("book")}
@@ -84,6 +89,9 @@ export function Header() {
                 {t(n.key)}
               </Link>
             ))}
+            <Link href="/conta" onClick={() => setOpen(false)} className="py-3 text-white/90">
+              {t("account")}
+            </Link>
             <Link href="/reserva" onClick={() => setOpen(false)} className="py-3 text-white/90">
               {t("manage")}
             </Link>

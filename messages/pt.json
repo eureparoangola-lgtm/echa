@@ -14,7 +14,8 @@
     "menu": "Menu",
     "close": "Fechar",
     "language": "Idioma",
-    "switchTo": "English"
+    "switchTo": "English",
+    "account": "A minha conta"
   },
   "common": {
     "perDay": "dia",
@@ -186,8 +187,12 @@
       "address": "Indique o endereço.",
       "consent": "Aceite os termos para continuar.",
       "vehicle": "Viatura não encontrada.",
-      "selfDrive": "Esta viatura só está disponível com condutor."
-    }
+      "selfDrive": "Esta viatura só está disponível com condutor.",
+      "auth": "Confirme o seu número de telefone para enviar o pedido."
+    },
+    "verifyTitle": "Confirme o seu telefone",
+    "verifyText": "Para enviar o pedido, confirme o seu número. Demora menos de um minuto.",
+    "verifiedAs": "Telefone confirmado: {phone}"
   },
   "confirmation": {
     "title": "Pedido recebido",
@@ -198,7 +203,8 @@
     "next3": "No dia, entregamos a viatura no local escolhido.",
     "keep": "Guarde a referência para acompanhar a reserva.",
     "manage": "Acompanhar reserva",
-    "whatsapp": "Falar com a equipa"
+    "whatsapp": "Falar com a equipa",
+    "notifyTitle": "Quer ser avisado?"
   },
   "manage": {
     "title": "Gerir reserva",
@@ -275,10 +281,79 @@
     "staffNotes": "Notas internas",
     "saveNotes": "Guardar",
     "saved": "Guardado",
-    "openWhatsapp": "WhatsApp"
+    "openWhatsapp": "WhatsApp",
+    "vapidTitle": "Configurar notificações",
+    "vapidText": "Gere as chaves, copie-as para as variáveis de ambiente do Vercel e faça redeploy. As chaves são geradas neste navegador e não são enviadas para lado nenhum.",
+    "vapidGenerate": "Gerar chaves",
+    "copy": "Copiar",
+    "copied": "Copiado"
   },
   "pwa": {
     "install": "Instalar a app",
-    "installHint": "Adicione a E.CHABANGO ao ecrã inicial para reservar mais depressa."
+    "installHint": "Adicione a E.CHABANGO ao ecrã inicial para reservar mais depressa.",
+    "iosTitle": "Instale a app E.CHABANGO",
+    "iosStep1": "Toque em Partilhar",
+    "iosStep2": "Escolha «Adicionar ao ecrã principal»",
+    "later": "Agora não"
+  },
+  "auth": {
+    "title": "Entrar ou criar conta",
+    "subtitle": "Só precisa do seu número de telefone. Enviamos um código por SMS.",
+    "phone": "Número de telefone",
+    "sendCode": "Receber código por SMS",
+    "sending": "A enviar…",
+    "codeSent": "Enviámos um código para {phone}.",
+    "code": "Código",
+    "codeHint": "No Android o código é preenchido sozinho. No iPhone, toque no código que aparece acima do teclado.",
+    "verifying": "A confirmar…",
+    "resend": "Reenviar código",
+    "resendIn": "Reenviar em {seconds}s",
+    "changeNumber": "Alterar número",
+    "name": "Como se chama?",
+    "continue": "Continuar",
+    "errors": {
+      "phone": "Número de telefone inválido.",
+      "send": "Não foi possível enviar o SMS. Tente de novo dentro de um minuto.",
+      "code": "Código errado ou expirado.",
+      "name": "Indique o seu nome.",
+      "notConfigured": "O início de sessão ainda não está disponível."
+    }
+  },
+  "account": {
+    "title": "A minha conta",
+    "hello": "Olá, {name}",
+    "bookings": "As minhas reservas",
+    "empty": "Ainda não tem reservas.",
+    "logout": "Sair"
+  },
+  "notifications": {
+    "title": "Notificações",
+    "enable": "Ativar notificações",
+    "enabled": "Notificações ativas neste dispositivo",
+    "disable": "Desativar",
+    "blocked": "As notificações estão bloqueadas. Ative-as nas definições do navegador para este site.",
+    "unsupported": "Este navegador não suporta notificações.",
+    "iosInstall": "No iPhone, instale primeiro a app no ecrã principal e abra-a a partir do ícone para receber notificações.",
+    "customerHint": "Saiba logo quando a reserva for confirmada e quando a viatura estiver a caminho.",
+    "staffHint": "Receba um alerta neste dispositivo sempre que chegar uma nova reserva.",
+    "notConfigured": "As notificações ainda não estão configuradas.",
+    "test": "Enviar notificação de teste",
+    "testSent": "Enviada. Deve aparecer em segundos.",
+    "error": "Não foi possível ativar as notificações. Tente novamente."
+  },
+  "push": {
+    "newBookingTitle": "Nova reserva {reference}",
+    "newBookingBody": "{name} · {service} · {date}",
+    "statusTitle": "Reserva {reference}",
+    "status": {
+      "requested": "Recebemos o seu pedido.",
+      "confirmed": "A sua reserva foi confirmada. Enviamos os dados de pagamento em breve.",
+      "paid": "Pagamento recebido. Obrigado!",
+      "in_progress": "A sua reserva está em curso. Boa viagem!",
+      "completed": "Obrigado por viajar com a E.CHABANGO.",
+      "cancelled": "A sua reserva foi cancelada."
+    },
+    "testTitle": "E.CHABANGO",
+    "testBody": "As notificações estão a funcionar."
   }
 }

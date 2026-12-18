@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getFleet } from "@/lib/fleet";
 import { driverFeePerDay } from "@/lib/business";
 import { serviceRoleConfigured } from "@/lib/supabase/config";
+import { getCustomer } from "@/lib/auth";
 import { SERVICES, type Service } from "@/lib/types";
 import { BookingForm } from "@/components/BookingForm";
 
@@ -12,6 +13,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/reservar
   return { title: t("title") };
 }
 
+const live = () => serviceRoleConfigured();
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
 export default async function BookPage({ params, searchParams }: PageProps<"/[locale]/reservar">) {
@@ -20,6 +22,7 @@ export default async function BookPage({ params, searchParams }: PageProps<"/[lo
   const sp = await searchParams;
   const t = await getTranslations("booking");
   const fleet = await getFleet();
+  const me = live() ? await getCustomer() : null;
 
   const vehicle = fleet.find((v) => v.slug === one(sp.vehicle))?.slug ?? "";
   const requested = one(sp.service);
@@ -39,7 +42,8 @@ export default async function BookPage({ params, searchParams }: PageProps<"/[lo
         <BookingForm
           fleet={fleet}
           driverFeePerDay={driverFeePerDay()}
-          live={serviceRoleConfigured()}
+          live={live()}
+          customer={me ? { name: me.fullName ?? "", phone: me.phone ?? "" } : null}
           initial={{ service, vehicle, start, end }}
         />
       </section>

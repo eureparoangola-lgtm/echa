@@ -1,5 +1,8 @@
 "use server";
+import { after } from "next/server";
 import { getTranslations } from "next-intl/server";
+import { getCustomer } from "@/lib/auth";
+import { notifyStaffNewBooking } from "@/lib/push";
 import { redirect } from "@/i18n/navigation";
 import { validateBooking, type BookingErrorKey, type ValidBooking } from "@/lib/booking";
 import { driverFeePerDay } from "@/lib/business";
@@ -68,7 +71,13 @@ export async function createBooking(_prev: BookingState, fd: FormData): Promise<
   // Honeypot: real people never fill this hidden field.
   if (fd.get("website")) return { status: "error", error: "generic" };
 
-  const result = validateBooking(readForm(fd));
+  // When the app is live, bookings need a signed-in customer with a verified phone number.
+  const me = serviceRoleConfigured() ? await getCustomer() : null;
+  if (serviceRoleConfigured() && !me?.phone) return { status: "error", error: "auth" };
+
+  const form = readForm(fd);
+  if (me?.phone) form.phone = me.phone;
+  const result = validateBooking(form);
   if (!result.ok) return { status: "error", error: result.error };
   const b = result.value;
 
@@ -95,6 +104,7 @@ export async function createBooking(_prev: BookingState, fd: FormData): Promise<
     const candidate = newReference();
     const { error } = await db.from("bookings").insert({
       reference: candidate,
+      user_id: me?.id ?? null,
       service: b.service,
       vehicle_slug: vehicle?.slug ?? null,
       vehicle_name: vehicle?.name ?? null,
@@ -123,6 +133,11 @@ export async function createBooking(_prev: BookingState, fd: FormData): Promise<
     }
   }
   if (!reference) return { status: "error", error: "generic" };
+
+  // Remember the name for next time, and alert staff after the response is sent.
+  if (me && !me.fullName) await db.from("profiles").upsert({ id: me.id, full_name: b.name, phone: me.phone });
+  const ref = reference;
+  after(() => notifyStaffNewBooking({ reference: ref, name: b.name, service: b.service, startAt: b.start }));
 
   redirect({ href: { pathname: "/reservar/obrigado", query: { ref: reference } }, locale: b.locale });
   return { status: "idle" };
