@@ -25,7 +25,9 @@ npm run build
 ## Connect Supabase
 
 1. Create a project at supabase.com (region: closest to Angola, e.g. Frankfurt or London).
-2. In **SQL Editor**, run `supabase/migrations/20261218000000_init.sql`, then `supabase/seed.sql`.
+2. In **SQL Editor**, open a **new query**, paste `supabase/migrations/20261218000000_init.sql` and run it.
+   Then open **another new query** (clear the editor first), paste `supabase/seed.sql` and run it.
+   Both files are safe to run again. Check with `select count(*) from public.vehicles;` (expect 26).
    With the Supabase CLI instead: `supabase link --project-ref <ref>` then `supabase db push` and run the seed.
 3. Create the first staff user: **Authentication → Users → Add user** (email + password), then in SQL Editor:
    ```sql

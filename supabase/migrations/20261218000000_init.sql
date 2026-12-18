@@ -1,12 +1,13 @@
 -- E.CHABANGO Rent-a-Car: initial schema.
 -- Public visitors can read the active fleet. Everything else is staff-only through row-level security.
 -- Booking requests are written by the app server with the service-role key, after validation and pricing.
+-- Safe to run more than once: every statement skips or replaces what already exists.
 
 create extension if not exists pgcrypto;
 
 -- Staff -----------------------------------------------------------------------
 
-create table public.staff (
+create table if not exists public.staff (
   user_id uuid primary key references auth.users (id) on delete cascade,
   full_name text not null,
   role text not null default 'agent' check (role in ('admin', 'agent', 'driver')),
@@ -35,14 +36,16 @@ $$;
 
 alter table public.staff enable row level security;
 
+drop policy if exists "staff read staff" on public.staff;
 create policy "staff read staff" on public.staff
   for select using (public.is_staff());
+drop policy if exists "admins manage staff" on public.staff;
 create policy "admins manage staff" on public.staff
   for all using (public.is_admin()) with check (public.is_admin());
 
 -- Fleet -----------------------------------------------------------------------
 
-create table public.vehicles (
+create table if not exists public.vehicles (
   slug text primary key check (slug ~ '^[a-z0-9-]+$'),
   name text not null,
   category text not null check (category in ('luxury', 'executive', 'economy', 'suv', 'van', 'limousine')),
@@ -61,14 +64,16 @@ create table public.vehicles (
 
 alter table public.vehicles enable row level security;
 
+drop policy if exists "anyone reads active vehicles" on public.vehicles;
 create policy "anyone reads active vehicles" on public.vehicles
   for select using (active or public.is_staff());
+drop policy if exists "admins manage vehicles" on public.vehicles;
 create policy "admins manage vehicles" on public.vehicles
   for all using (public.is_admin()) with check (public.is_admin());
 
 -- Bookings --------------------------------------------------------------------
 
-create table public.bookings (
+create table if not exists public.bookings (
   id uuid primary key default gen_random_uuid(),
   reference text not null unique check (reference ~ '^ECH-[0-9A-Z]{6}$'),
   status text not null default 'requested'
@@ -99,19 +104,21 @@ create table public.bookings (
   check (end_at > start_at)
 );
 
-create index bookings_start_idx on public.bookings (start_at);
-create index bookings_status_idx on public.bookings (status);
-create index bookings_vehicle_idx on public.bookings (vehicle_slug, start_at, end_at);
+create index if not exists bookings_start_idx on public.bookings (start_at);
+create index if not exists bookings_status_idx on public.bookings (status);
+create index if not exists bookings_vehicle_idx on public.bookings (vehicle_slug, start_at, end_at);
 
 alter table public.bookings enable row level security;
 
+drop policy if exists "staff read bookings" on public.bookings;
 create policy "staff read bookings" on public.bookings
   for select using (public.is_staff());
+drop policy if exists "staff update bookings" on public.bookings;
 create policy "staff update bookings" on public.bookings
   for update using (public.is_staff()) with check (public.is_staff());
 
 -- Status history, written by a trigger so it cannot be skipped.
-create table public.booking_events (
+create table if not exists public.booking_events (
   id bigint generated always as identity primary key,
   booking_id uuid not null references public.bookings (id) on delete cascade,
   status text not null,
@@ -121,6 +128,7 @@ create table public.booking_events (
 
 alter table public.booking_events enable row level security;
 
+drop policy if exists "staff read booking events" on public.booking_events;
 create policy "staff read booking events" on public.booking_events
   for select using (public.is_staff());
 
@@ -143,7 +151,7 @@ begin
 end;
 $$;
 
-create trigger bookings_touch_insert after insert on public.bookings
+create or replace trigger bookings_touch_insert after insert on public.bookings
   for each row execute function public.bookings_touch();
-create trigger bookings_touch_update before update on public.bookings
+create or replace trigger bookings_touch_update before update on public.bookings
   for each row execute function public.bookings_touch();
