@@ -66,6 +66,17 @@ Notes: SMS to Angola (+244) costs per message, and the provider may ask to regis
 - **Install:** phones get a banner inviting them to install the app. Android shows an Install button. iPhone has no install button (Apple's rule), so the banner shows the two Share-menu steps.
 - **iPhone:** notifications work on iOS 16.4 or newer, and only after the app is added to the Home Screen and opened from its icon. The app explains this on iPhone.
 
+## The installed app
+
+When opened from the home screen, the site switches to an app look:
+
+- **Launch:** the logo in the centre on navy (from the phone's own launch screen: the manifest on Android, launch images on iPhone), then a short animation: a car drives in along a road and turns its headlights on. It plays once per launch.
+- **Start:** the app opens at `/app`. Customers who are not signed in see the welcome screen (the fleet driving past, and phone sign-in / sign-up in a bottom sheet). Signed-in customers go straight to the app home.
+- **Look:** a compact top bar (language, WhatsApp), a bottom tab bar (Início, Frota, Reservar, Serviços, Conta), compact page headers and fade transitions. The website menu, footer and floating WhatsApp button are hidden. Layout respects the iPhone notch and home bar.
+- **Preview on a computer:** open any page with `?app=1` to see the app look in a normal browser tab (`?app=0` to go back).
+
+Phones that installed the app before this version keep the old start address until the app is removed and installed again (Android may update it by itself within a day).
+
 ## Deploy on Vercel
 
 1. **Add New → Project**, import this GitHub repository. Framework: Next.js (detected).

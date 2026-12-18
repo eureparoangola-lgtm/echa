@@ -11,6 +11,7 @@ declare global {
 export function isStandalone(): boolean {
   if (typeof window === "undefined") return false;
   return (
+    document.documentElement.classList.contains("app") ||
     window.matchMedia("(display-mode: standalone)").matches ||
     (navigator as Navigator & { standalone?: boolean }).standalone === true
   );

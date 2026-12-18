@@ -32,17 +32,17 @@ export default async function FleetPage({ params, searchParams }: PageProps<"/[l
 
   return (
     <>
-      <section className="bg-navy py-12 text-white">
+      <section className="bg-navy py-12 text-white app:py-5">
         <div className="container-x">
-          <h1 className="text-4xl font-black">{t("fleet.title")}</h1>
-          <p className="mt-2 max-w-2xl text-white/80">{t("fleet.subtitle")}</p>
+          <h1 className="text-4xl font-black app:text-2xl">{t("fleet.title")}</h1>
+          <p className="mt-2 max-w-2xl text-white/80 app:hidden">{t("fleet.subtitle")}</p>
         </div>
       </section>
-      <section className="container-x py-8">
-        <div className="flex flex-wrap items-center gap-2">
+      <section className="container-x py-8 app:py-4">
+        <div className="flex flex-wrap items-center gap-2 app:-mx-4 app:flex-nowrap app:overflow-x-auto app:px-4 app:pb-1 app:[scrollbar-width:none]">
           <Link
             href={{ pathname: "/frota", query: query(null, selfDriveOnly) }}
-            className={`chip ${!category ? "border-navy bg-navy text-white" : "border-slate-300 text-slate-700 hover:border-navy"}`}
+            className={`chip shrink-0 ${!category ? "border-navy bg-navy text-white" : "border-slate-300 text-slate-700 hover:border-navy"}`}
           >
             {t("categories.all")}
           </Link>
@@ -50,14 +50,14 @@ export default async function FleetPage({ params, searchParams }: PageProps<"/[l
             <Link
               key={c}
               href={{ pathname: "/frota", query: query(c, selfDriveOnly) }}
-              className={`chip ${category === c ? "border-navy bg-navy text-white" : "border-slate-300 text-slate-700 hover:border-navy"}`}
+              className={`chip shrink-0 ${category === c ? "border-navy bg-navy text-white" : "border-slate-300 text-slate-700 hover:border-navy"}`}
             >
               {t(`categories.${c}`)}
             </Link>
           ))}
           <Link
             href={{ pathname: "/frota", query: query(category, !selfDriveOnly) }}
-            className={`chip ml-auto ${selfDriveOnly ? "border-brand bg-brand text-white" : "border-slate-300 text-slate-700 hover:border-brand"}`}
+            className={`chip ml-auto shrink-0 whitespace-nowrap ${selfDriveOnly ? "border-brand bg-brand text-white" : "border-slate-300 text-slate-700 hover:border-brand"}`}
             aria-pressed={selfDriveOnly}
           >
             {t("fleet.filterSelfDrive")}

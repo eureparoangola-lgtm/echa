@@ -15,9 +15,9 @@ export default async function CompanyPage({ params }: PageProps<"/[locale]/empre
   const t = await getTranslations();
   return (
     <>
-      <section className="bg-navy py-12 text-white">
+      <section className="bg-navy py-12 text-white app:py-5">
         <div className="container-x">
-          <h1 className="text-4xl font-black">{t("company.title")}</h1>
+          <h1 className="text-4xl font-black app:text-2xl">{t("company.title")}</h1>
           <p className="mt-2 text-xl text-cyan">{t("company.lead")}</p>
         </div>
       </section>

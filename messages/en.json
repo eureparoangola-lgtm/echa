@@ -355,5 +355,19 @@
     },
     "testTitle": "E.CHABANGO",
     "testBody": "Notifications are working."
+  },
+  "app": {
+    "welcomeTitle": "Welcome to E.CHABANGO",
+    "welcomeText": "Book cars with or without a driver in a few taps. Sign in or create your account with your phone.",
+    "explore": "Explore the fleet first",
+    "staff": "I'm on the team",
+    "loading": "Loading"
+  },
+  "tabs": {
+    "home": "Home",
+    "fleet": "Fleet",
+    "book": "Book",
+    "services": "Services",
+    "account": "Account"
   }
 }

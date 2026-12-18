@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* "app:" applies when the installed app is open (html.app is set before first paint, see layout). */
+@custom-variant app (&:where(.app, .app *));
+
 @theme {
   --color-navy: #071d4f;
   --color-navy-900: #040f2b;
@@ -50,4 +53,86 @@ body {
 }
 @utility chip {
   @apply inline-flex items-center rounded-full border px-3 py-1.5 text-sm font-medium transition;
+}
+
+/* ---- Installed app ------------------------------------------------------- */
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html.app body {
+  overscroll-behavior-y: none;
+  background: var(--color-mist);
+}
+
+html.app :where(nav, button, .no-select) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Opacity only: a transform would break position:fixed screens such as the welcome page. */
+@keyframes page-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Splash: shown once per launch of the installed app. */
+.app-splash {
+  display: none;
+}
+html.app:not(.splash-done) .app-splash {
+  display: flex;
+  animation: splash-out 0.45s ease-in 2.35s forwards;
+}
+@keyframes splash-out {
+  to { opacity: 0; visibility: hidden; }
+}
+@keyframes logo-in {
+  0% { opacity: 0; transform: scale(0.6); }
+  60% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes car-drive {
+  0% { transform: translateX(-170px); }
+  70% { transform: translateX(6px); }
+  85% { transform: translateX(-3px); }
+  100% { transform: translateX(0); }
+}
+@keyframes beam-on {
+  0%, 60% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes spin-wheel {
+  to { transform: rotate(360deg); }
+}
+
+/* Road: dashes slide left to suggest movement. */
+.road {
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.7) 0 50%, transparent 50% 100%);
+  background-size: 28px 3px;
+  background-repeat: repeat-x;
+  background-position: 0 center;
+  animation: road-move 0.6s linear infinite;
+}
+@keyframes road-move {
+  to { background-position: -28px center; }
+}
+
+/* Showroom: the fleet drives past in a loop. */
+.showroom-track {
+  animation: showroom 28s linear infinite;
+}
+@keyframes showroom {
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .road, .showroom-track, .wheel { animation: none !important; }
+  html.app:not(.splash-done) .app-splash { animation-delay: 1s; }
+  .app-splash * { animation-duration: 0.01s !important; }
 }

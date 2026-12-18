@@ -25,3 +25,4 @@ Bilingual booking app for a car rental company in Luanda, Angola. Next.js 16 (Ap
 - Custom CSS classes in `globals.css` are Tailwind `@utility` blocks, not plain classes.
 - `PhoneLogin` is rendered inside the booking form, so it must not contain a `<form>` (nested forms break) and its buttons must be `type="button"`.
 - Every new booking status needs a `push.status.<status>` text in both message files.
+- App mode: an inline script in `[locale]/layout.tsx` adds `html.app` before first paint when the site runs installed (or with `?app=1`). Style app-only differences with the Tailwind `app:` variant; `AppSplash`, `AppTopBar`, `AppTabBar` and `/app` (`AppWelcome`) make up the app shell. Keep the `page-in` transition opacity-only: a transform breaks `position: fixed` screens.

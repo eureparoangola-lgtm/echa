@@ -32,10 +32,10 @@ export default async function BookPage({ params, searchParams }: PageProps<"/[lo
 
   return (
     <>
-      <section className="bg-navy py-10 text-white">
+      <section className="bg-navy py-10 text-white app:py-5">
         <div className="container-x">
-          <h1 className="text-4xl font-black">{t("title")}</h1>
-          <p className="mt-2 max-w-2xl text-white/80">{t("subtitle")}</p>
+          <h1 className="text-4xl font-black app:text-2xl">{t("title")}</h1>
+          <p className="mt-2 max-w-2xl text-white/80 app:text-sm">{t("subtitle")}</p>
         </div>
       </section>
       <section className="container-x py-8">

@@ -23,12 +23,12 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
       <section className="relative overflow-hidden bg-navy text-white">
         <div className="pointer-events-none absolute -right-40 -top-40 h-[32rem] w-[32rem] rounded-full bg-brand/30 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-40 -left-20 h-80 w-80 rounded-full bg-cyan/20 blur-3xl" />
-        <div className="container-x relative grid items-center gap-10 py-14 lg:grid-cols-2 lg:py-20">
+        <div className="container-x relative grid items-center gap-10 py-14 lg:grid-cols-2 lg:py-20 app:gap-2 app:pb-2 app:pt-6">
           <div>
             <p className="text-sm font-semibold uppercase tracking-widest text-cyan">{t("home.eyebrow")}</p>
-            <h1 className="mt-3 text-4xl font-black leading-tight sm:text-5xl">{t("home.title")}</h1>
-            <p className="mt-4 max-w-xl text-lg text-white/80">{t("home.subtitle")}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <h1 className="mt-3 text-4xl font-black leading-tight sm:text-5xl app:text-3xl">{t("home.title")}</h1>
+            <p className="mt-4 max-w-xl text-lg text-white/80 app:hidden">{t("home.subtitle")}</p>
+            <div className="mt-8 flex flex-wrap gap-3 app:hidden">
               <Link href="/reservar" className="btn-primary">{t("common.bookNow")}</Link>
               <Link href="/frota" className="btn-ghost">{t("common.seeFleet")}</Link>
             </div>
@@ -40,7 +40,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
               width={900}
               height={560}
               priority
-              className="mx-auto w-full max-w-xl object-contain drop-shadow-[0_30px_40px_rgba(0,0,0,0.45)]"
+              className="mx-auto w-full max-w-xl object-contain drop-shadow-[0_30px_40px_rgba(0,0,0,0.45)] app:max-w-[16rem]"
             />
           )}
         </div>
@@ -49,7 +49,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
         </div>
       </section>
 
-      <section className="border-b border-slate-100 bg-white">
+      <section className="border-b border-slate-100 bg-white app:hidden">
         <dl className="container-x grid grid-cols-2 gap-6 py-8 text-center sm:grid-cols-4">
           {[
             [String(BUSINESS.founded), t("home.statsYear")],
@@ -66,23 +66,23 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
         </dl>
       </section>
 
-      <section className="container-x py-16">
+      <section className="container-x py-16 app:py-8">
         <h2 className="text-3xl font-black text-navy">{t("home.servicesTitle")}</h2>
         <p className="mt-2 text-slate-600">{t("home.servicesSubtitle")}</p>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5 app:mt-4 app:grid-cols-2 app:gap-3">
           {SERVICES.map((s) => {
             const Icon = SERVICE_ICONS[s];
             return (
               <Link
                 key={s}
                 href={{ pathname: "/reservar", query: { service: s } }}
-                className="card group p-5 transition hover:border-brand hover:shadow-md"
+                className="card group p-5 transition hover:border-brand hover:shadow-md app:p-4 app:active:scale-[0.98]"
               >
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand/10 text-brand group-hover:bg-brand group-hover:text-white">
                   <Icon size={22} />
                 </span>
                 <h3 className="mt-4 font-bold text-navy">{t(`services.${s}`)}</h3>
-                <p className="mt-1 text-sm text-slate-600">{t(`serviceDescriptions.${s}`)}</p>
+                <p className="mt-1 text-sm text-slate-600 app:hidden">{t(`serviceDescriptions.${s}`)}</p>
               </Link>
             );
           })}

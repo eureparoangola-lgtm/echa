@@ -355,5 +355,19 @@
     },
     "testTitle": "E.CHABANGO",
     "testBody": "As notificações estão a funcionar."
+  },
+  "app": {
+    "welcomeTitle": "Bem-vindo à E.CHABANGO",
+    "welcomeText": "Reserve viaturas com ou sem condutor em poucos toques. Entre ou crie a sua conta com o seu telefone.",
+    "explore": "Explorar a frota primeiro",
+    "staff": "Sou da equipa",
+    "loading": "A carregar"
+  },
+  "tabs": {
+    "home": "Início",
+    "fleet": "Frota",
+    "book": "Reservar",
+    "services": "Serviços",
+    "account": "Conta"
   }
 }

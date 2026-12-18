@@ -18,9 +18,9 @@ export default async function ServicesPage({ params }: PageProps<"/[locale]/serv
   const t = await getTranslations();
   return (
     <>
-      <section className="bg-navy py-12 text-white">
+      <section className="bg-navy py-12 text-white app:py-5">
         <div className="container-x">
-          <h1 className="text-4xl font-black">{t("servicesPage.title")}</h1>
+          <h1 className="text-4xl font-black app:text-2xl">{t("servicesPage.title")}</h1>
           <p className="mt-2 text-white/80">{t("servicesPage.subtitle")}</p>
         </div>
       </section>

@@ -8,7 +8,7 @@ export function Footer() {
   const t = useTranslations();
   const locale = useLocale() as "pt" | "en";
   return (
-    <footer className="bg-navy-900 text-white/80">
+    <footer className="bg-navy-900 text-white/80 app:hidden">
       <div className="container-x grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <Image src="/brand/logo.webp" alt={BUSINESS.name} width={72} height={86} />

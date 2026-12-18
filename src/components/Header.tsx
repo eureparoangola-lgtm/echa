@@ -22,7 +22,7 @@ export function Header() {
   const other = locale === "pt" ? "en" : "pt";
 
   return (
-    <header className="sticky top-0 z-40 bg-navy text-white shadow-lg shadow-navy/20">
+    <header className="sticky top-0 z-40 bg-navy pt-[env(safe-area-inset-top)] text-white shadow-lg shadow-navy/20 app:hidden">
       <div className="container-x flex h-16 items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2" onClick={() => setOpen(false)}>
           <Image src="/brand/logo.webp" alt={BUSINESS.name} width={44} height={52} priority />
