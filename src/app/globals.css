@@ -191,8 +191,9 @@ html.app:not(.splash-done) .app-splash {
   .app-splash * { animation-duration: 0.01s !important; }
 }
 
-/* Live trip map: dark while tiles load (or when offline). */
-.leaflet-container {
+/* Live trip map: dark while tiles load (or when offline).
+   Doubled class: leaflet.css loads after this file and would otherwise set its light grey background. */
+.leaflet-container.leaflet-container {
   /* Own stacking context, so map controls never rise above sheets and bars. */
   isolation: isolate;
   z-index: 0;
