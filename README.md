@@ -31,7 +31,11 @@ npm run build
 2. In **SQL Editor**, open a **new query**, paste `supabase/migrations/20261218000000_init.sql` and run it.
    Then open **another new query** (clear the editor first), paste `supabase/seed.sql` and run it.
    Both files are safe to run again. Check with `select count(*) from public.vehicles;` (expect 26).
-   Then, in a third new query, run every other file in `supabase/migrations/` in name order (today: `20261220000000_app_features.sql`, which adds live trips, inspections, SOS, documents and the private `private-files` storage bucket). They are safe to run again too.
+   Then run the other migrations, **each in its own new query, in this order**:
+   - `20261219000000_customers_push.sql`: customer profiles, phone sign-in and notifications.
+   - `20261220000000_app_features.sql`: live trips, inspections, SOS, documents and the private `private-files` storage bucket. It needs the file before it.
+
+   Every file is safe to run again.
    With the Supabase CLI instead: `supabase link --project-ref <ref>` then `supabase db push` and run the seed.
 3. Create the first staff user: **Authentication → Users → Add user** (email + password), then in SQL Editor:
    ```sql
