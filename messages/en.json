@@ -270,7 +270,7 @@
     "email": "Email",
     "password": "Password",
     "logout": "Sign out",
-    "notStaff": "This account has no access to the back office.",
+    "notStaff": "This account has no access to the back office yet.",
     "loginError": "Wrong email or password.",
     "notConfigured": "Supabase is not configured yet.",
     "bookings": "Bookings",
@@ -306,7 +306,11 @@
       "customer": "customer",
       "driver": "driver",
       "staff": "staff"
-    }
+    },
+    "withPhone": "Phone",
+    "withEmail": "Email",
+    "signedInAs": "Signed in as {who}.",
+    "grantHow": "To give it admin access: in Supabase, open SQL Editor → New query, paste this line, press Run, then reload this page."
   },
   "pwa": {
     "install": "Install the app",
@@ -318,7 +322,7 @@
   },
   "auth": {
     "title": "Sign in or create an account",
-    "subtitle": "All you need is your phone number. We send you a code by SMS.",
+    "subtitle": "All you need is your phone number. We send you a code on WhatsApp.",
     "phone": "Phone number",
     "sendCode": "Get code by SMS",
     "sending": "Sending…",
@@ -333,11 +337,18 @@
     "continue": "Continue",
     "errors": {
       "phone": "Invalid phone number.",
-      "send": "We could not send the SMS. Try again in a minute.",
+      "send": "We couldn't send the code. Try again in a minute.",
       "code": "Wrong or expired code.",
       "name": "Enter your name.",
-      "notConfigured": "Sign-in is not available yet."
-    }
+      "notConfigured": "Sign-in is not available yet.",
+      "paste": "No copied code found. Type it in the box above."
+    },
+    "sendCodeWhatsapp": "Get code on WhatsApp",
+    "codeSentWhatsapp": "We sent a code on WhatsApp to {phone}.",
+    "codeHintWhatsapp": "In WhatsApp, tap “Copy code” and come back. The code goes in by itself or with the button below.",
+    "paste": "Paste code",
+    "useSms": "Didn't get it? Get it by SMS",
+    "useWhatsapp": "Get it on WhatsApp"
   },
   "account": {
     "title": "My account",

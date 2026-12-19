@@ -27,10 +27,18 @@ const CODE_LENGTH = Number(process.env.NEXT_PUBLIC_OTP_LENGTH) || 6;
 const RESEND_SECONDS = 60;
 
 type Step = "phone" | "code" | "name";
+type Channel = "whatsapp" | "sms";
+
+/** Where codes go first. WhatsApp needs Twilio or Twilio Verify in Supabase; set NEXT_PUBLIC_OTP_CHANNEL=sms to go back to SMS. */
+const PRIMARY: Channel = process.env.NEXT_PUBLIC_OTP_CHANNEL === "sms" ? "sms" : "whatsapp";
+const codeIn = (text: string) => text.match(new RegExp(`\\b\\d{${CODE_LENGTH}}\\b`))?.[0] ?? null;
 
 /**
- * Phone sign-in / sign-up in three short steps: number, SMS code, name (first time only).
- * The code is read automatically on Android Chrome (WebOTP API) when the SMS ends with
+ * Phone sign-in / sign-up in three short steps: number, code, name (first time only).
+ * The code goes by WhatsApp first, with SMS one tap away (and used automatically if WhatsApp
+ * cannot be sent). WhatsApp codes are copied in WhatsApp and pasted back: by the paste button,
+ * or by themselves on return when the browser already allows reading the clipboard.
+ * SMS codes are read automatically on Android Chrome (WebOTP API) when the SMS ends with
  * "@<site domain> #<code>", and offered above the keyboard on iPhone (autocomplete="one-time-code").
  * A complete code is submitted without pressing any button.
  */
@@ -46,8 +54,12 @@ export function PhoneLogin({ onDone, compact = false }: { onDone?: () => void; c
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [wait, setWait] = useState(0);
+  const [channel, setChannel] = useState<Channel>(PRIMARY);
+  const [canPaste, setCanPaste] = useState(false);
   const verifying = useRef(false);
   const codeRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => setCanPaste(typeof navigator.clipboard?.readText === "function"), []);
 
   useEffect(() => {
     if (wait <= 0) return;
@@ -61,16 +73,24 @@ export function PhoneLogin({ onDone, compact = false }: { onDone?: () => void; c
   }, [onDone, router]);
 
   const sendCode = useCallback(
-    async (target: string) => {
+    async (target: string, via: Channel) => {
       setBusy(true);
       setError(null);
-      const { error } = await browserClient().auth.signInWithOtp({ phone: target, options: { channel: "sms" } });
+      const auth = browserClient().auth;
+      let { error } = await auth.signInWithOtp({ phone: target, options: { channel: via } });
+      if (error && via === "whatsapp") {
+        // WhatsApp not set up in Supabase (or refused): fall back to SMS so sign-in still works.
+        console.error("signInWithOtp (whatsapp):", error.message);
+        via = "sms";
+        ({ error } = await auth.signInWithOtp({ phone: target, options: { channel: via } }));
+      }
       setBusy(false);
       if (error) {
         console.error("signInWithOtp:", error.message);
         setError(t("errors.send"));
         return false;
       }
+      setChannel(via);
       setWait(RESEND_SECONDS);
       return true;
     },
@@ -103,7 +123,7 @@ export function PhoneLogin({ onDone, compact = false }: { onDone?: () => void; c
 
   // Android Chrome: read the SMS code automatically (WebOTP API).
   useEffect(() => {
-    if (step !== "code" || typeof window === "undefined" || !("OTPCredential" in window)) return;
+    if (step !== "code" || channel !== "sms" || typeof window === "undefined" || !("OTPCredential" in window)) return;
     const ac = new AbortController();
     (navigator.credentials.get as (o: object) => Promise<{ code?: string } | null>)({
       otp: { transport: ["sms"] },
@@ -119,7 +139,49 @@ export function PhoneLogin({ onDone, compact = false }: { onDone?: () => void; c
         // Aborted, or the user dismissed the prompt: they can type the code.
       });
     return () => ac.abort();
-  }, [step, verify]);
+  }, [step, channel, verify]);
+
+  const applyCode = useCallback(
+    (text: string) => {
+      const found = codeIn(text);
+      if (!found) return false;
+      setCode(found);
+      void verify(found);
+      return true;
+    },
+    [verify],
+  );
+
+  // WhatsApp: when the customer comes back after "Copiar código", take the code from the clipboard,
+  // but only where the browser already allows it without asking (otherwise the paste button does it).
+  useEffect(() => {
+    if (step !== "code" || channel !== "whatsapp" || !navigator.clipboard?.readText) return;
+    const onBack = async () => {
+      if (document.visibilityState !== "visible" || verifying.current) return;
+      try {
+        const perm = await navigator.permissions?.query({ name: "clipboard-read" as PermissionName });
+        if (perm?.state !== "granted") return;
+        applyCode(await navigator.clipboard.readText());
+      } catch {
+        // Not supported here: the paste button and the keyboard still work.
+      }
+    };
+    document.addEventListener("visibilitychange", onBack);
+    window.addEventListener("focus", onBack);
+    return () => {
+      document.removeEventListener("visibilitychange", onBack);
+      window.removeEventListener("focus", onBack);
+    };
+  }, [step, channel, applyCode]);
+
+  const pasteCode = async () => {
+    try {
+      if (!applyCode(await navigator.clipboard.readText())) setError(t("errors.paste"));
+    } catch {
+      setError(t("errors.paste"));
+      codeRef.current?.focus();
+    }
+  };
 
   useEffect(() => {
     if (step === "code") codeRef.current?.focus();
@@ -133,7 +195,7 @@ export function PhoneLogin({ onDone, compact = false }: { onDone?: () => void; c
       return;
     }
     setPhone(normalized);
-    if (await sendCode(normalized)) setStep("code");
+    if (await sendCode(normalized, PRIMARY)) setStep("code");
   };
 
   const submitName = async () => {
@@ -178,7 +240,7 @@ export function PhoneLogin({ onDone, compact = false }: { onDone?: () => void; c
             </div>
           </label>
           <button type="button" className="btn-primary w-full" disabled={busy} onClick={submitPhone}>
-            {busy ? t("sending") : t("sendCode")}
+            {busy ? t("sending") : t(PRIMARY === "whatsapp" ? "sendCodeWhatsapp" : "sendCode")}
           </button>
         </StepBox>
       )}
@@ -189,7 +251,7 @@ export function PhoneLogin({ onDone, compact = false }: { onDone?: () => void; c
             if (code.length === CODE_LENGTH) void verify(code);
           }}
         >
-          <p className="text-sm text-slate-700">{t("codeSent", { phone })}</p>
+          <p className="text-sm text-slate-700">{t(channel === "whatsapp" ? "codeSentWhatsapp" : "codeSent", { phone })}</p>
           <label className="block">
             <span className="label">{t("code")}</span>
             <input
@@ -210,7 +272,12 @@ export function PhoneLogin({ onDone, compact = false }: { onDone?: () => void; c
               aria-describedby="otp-hint"
             />
           </label>
-          <p id="otp-hint" className="text-xs text-slate-500">{t("codeHint")}</p>
+          <p id="otp-hint" className="text-xs text-slate-500">{t(channel === "whatsapp" ? "codeHintWhatsapp" : "codeHint")}</p>
+          {channel === "whatsapp" && canPaste && (
+            <button type="button" className="btn-outline w-full py-2" disabled={busy} onClick={pasteCode}>
+              {t("paste")}
+            </button>
+          )}
           {busy && <p className="text-sm text-brand">{t("verifying")}</p>}
           <div className="flex items-center justify-between text-sm">
             <button
@@ -228,11 +295,21 @@ export function PhoneLogin({ onDone, compact = false }: { onDone?: () => void; c
               type="button"
               className="font-semibold text-brand disabled:text-slate-400"
               disabled={wait > 0 || busy}
-              onClick={() => void sendCode(phone)}
+              onClick={() => void sendCode(phone, channel)}
             >
               {wait > 0 ? t("resendIn", { seconds: wait }) : t("resend")}
             </button>
           </div>
+          {PRIMARY === "whatsapp" && (
+          <button
+            type="button"
+            className="w-full text-center text-sm font-semibold text-brand disabled:text-slate-400"
+            disabled={busy}
+            onClick={() => void sendCode(phone, channel === "whatsapp" ? "sms" : "whatsapp")}
+          >
+            {t(channel === "whatsapp" ? "useSms" : "useWhatsapp")}
+          </button>
+          )}
         </StepBox>
       )}
 

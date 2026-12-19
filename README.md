@@ -4,7 +4,7 @@ Bilingual (Português / English) booking app for E.CHABANGO Rent-a-Car, Luanda. 
 
 ## What works today
 
-- **Home, fleet, vehicle pages, services, company, contacts** in PT (default, `/`) and EN (`/en`). Visitors whose browser asks for English get English automatically.
+- **Home, fleet, vehicle pages, services, company, contacts** in PT (default, `/`) and EN (`/en`). Portuguese is always the starting language, whatever the phone's language; English is one tap away in the language switch.
 - **Fleet of 26 vehicles** with prices and photos from echabango.com/frota, filters by category and "self-drive only".
 - **Phone sign-up with SMS code**, read automatically on Android and offered by the keyboard on iPhone. A verified number is needed to book.
 - **Install banner** for the home screen, and **push notifications** for staff (new bookings) and customers (status changes).
@@ -37,31 +37,39 @@ npm run build
 
    Every file is safe to run again.
    With the Supabase CLI instead: `supabase link --project-ref <ref>` then `supabase db push` and run the seed.
-3. Create the first staff user: **Authentication → Users → Add user** (email + password), then in SQL Editor:
-   ```sql
-   insert into public.staff (user_id, full_name, role)
-   select id, 'Nome do Admin', 'admin' from auth.users where email = 'admin@example.com';
-   ```
+3. Make yourself the first admin (once the app is deployed and phone sign-in works):
+   - Open `/admin` on the site, choose **Telefone**, and sign in with your own phone number.
+   - The page says the account has no access yet and shows one line of SQL with your account in it. Tap **Copiar**.
+   - In Supabase, open **SQL Editor → New query**, paste the line, press **Run**, then reload `/admin`.
+   - Add more staff the same way: they sign in at `/admin` and send you their line. Change `'admin'` to `'agent'` (bookings) or `'driver'` before running it.
+   - Without phone sign-in, you can instead create an email user in **Authentication → Users → Add user → Create new user** (tick **Auto Confirm User**), sign in at `/admin` with **Email**, and run the line it shows.
 4. Copy **Project URL**, **anon key** and **service_role key** from **Project Settings → API** into the environment variables below.
 
-## Phone sign-in (SMS code)
+## Phone sign-in (code by WhatsApp)
 
-Customers sign in with their phone number and a 6-digit SMS code; a verified number is needed to send a booking.
-The code fills in by itself on Android (Chrome reads the SMS) and is offered above the keyboard on iPhone, then it is submitted automatically.
+Customers and staff sign in with their phone number and a 6-digit code. The code goes **by WhatsApp**, with a "Receber por SMS" link as a backup. If WhatsApp cannot be sent at all (for example, not set up yet), the app sends an SMS by itself, so sign-in keeps working.
+In WhatsApp the customer taps **Copiar código** and comes back; the code goes in with the **Colar código** button, or by itself on phones that already allow it, and is submitted automatically. By SMS, the code fills in by itself on Android and is offered above the keyboard on iPhone.
+
+Supabase can send WhatsApp codes only through **Twilio**. Set it up once:
 
 1. Run `supabase/migrations/20261219000000_customers_push.sql` in the SQL Editor (new query), like the first migration.
-2. **Authentication → Sign In / Providers → Phone**: turn it on and choose an SMS provider. Use **Twilio** (Programmable Messaging) or MessageBird/Vonage, **not Twilio Verify**: Verify writes its own message, which breaks the automatic reading of the code.
-3. Set the **SMS message** to exactly this, with the domain the app runs on (the address bar without `https://`):
-   ```
-   O seu código E.CHABANGO: {{ .Code }}
+2. Create a Twilio account (twilio.com) and add credit.
+3. **Easiest: Twilio Verify.** In Twilio: **Verify → Services → Create**, name it "E.CHABANGO", and turn on the **WhatsApp** and **SMS** channels. Twilio writes the WhatsApp message itself (an approved "authentication" message with a Copy code button). Twilio may ask you to connect a WhatsApp Business number for E.CHABANGO to the service; follow its steps.
+4. In Supabase: **Authentication → Sign In / Providers → Phone**: turn it on, choose **Twilio Verify**, and paste the **Account SID**, **Auth Token** and **Verify Service SID** from Twilio. Save.
+5. To try it without paying, add a **test phone number** with a fixed code on the same Supabase page.
+6. **Authentication → URL Configuration**: set the Site URL to the app's address.
 
-   @echabango.com #{{ .Code }}
-   ```
-   Android only fills the code in when that last line matches the site's domain. While the app is on a Vercel address, use that one (e.g. `@echa.vercel.app #{{ .Code }}`) and change it when echabango.com points to Vercel.
-4. To try it without paying for SMS, add a **test phone number** with a fixed code on the same page.
-5. **Authentication → URL Configuration**: set the Site URL to the app's address.
+Other choice: **Twilio (Programmable Messaging)** with your own WhatsApp sender and an approved WhatsApp *authentication* template, whose SID goes in Supabase's **Twilio Content SID** field. Choose this if you also want SMS codes to fill in by themselves on Android; then set the SMS message to:
+```
+O seu código E.CHABANGO: {{ .Code }}
 
-Notes: SMS to Angola (+244) costs per message, and the provider may ask to register a sender name such as "ECHABANGO". Supabase limits how often codes can be sent; the app waits 60 seconds before offering to resend.
+@echabango.com #{{ .Code }}
+```
+(the last line must match the site's domain; while on Vercel, use that address, e.g. `@echa.vercel.app #{{ .Code }}`).
+
+To send codes by SMS first instead of WhatsApp, set `NEXT_PUBLIC_OTP_CHANNEL=sms` in Vercel and redeploy.
+
+Notes: WhatsApp and SMS codes to Angola (+244) are paid per message by Twilio. Supabase limits how often codes can be sent; the app waits 60 seconds before offering to resend.
 
 ## Notifications and the installable app
 
@@ -124,7 +132,8 @@ The map uses OpenStreetMap data with CARTO's dark tiles (free, no key; for heavy
    | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon key |
    | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service_role key (server only, keep secret) |
    | `NEXT_PUBLIC_SITE_URL` | e.g. `https://echabango.com` |
-   | `DRIVER_FEE_PER_DAY_KZ` | Driver fee per day in Kz, or empty for "to be confirmed" |
+   | `NEXT_PUBLIC_OTP_CHANNEL` | Optional. `sms` to send codes by SMS first (default: WhatsApp) |
+| `DRIVER_FEE_PER_DAY_KZ` | Driver fee per day in Kz, or empty for "to be confirmed" |
    | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Push public key (see Notifications) |
    | `VAPID_PRIVATE_KEY` | Push private key (server only, keep secret) |
 

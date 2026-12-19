@@ -7,6 +7,7 @@ import { formatDateTime, formatKz } from "@/lib/format";
 import { whatsappTo } from "@/lib/whatsapp";
 import { BOOKING_STATUSES, type Booking, type BookingStatus } from "@/lib/types";
 import { AdminLogin } from "@/components/AdminLogin";
+import { CopyText } from "@/components/CopyText";
 import { NotificationToggle } from "@/components/NotificationToggle";
 import { VapidGenerator } from "@/components/VapidGenerator";
 import { pushConfigured } from "@/lib/push";
@@ -35,9 +36,17 @@ export default async function AdminPage({ params, searchParams }: PageProps<"/[l
 
   const { data: staff } = await db.from("staff").select("full_name, role").eq("user_id", auth.user.id).maybeSingle();
   if (!staff) {
+    const { data: me } = await db.from("profiles").select("full_name").eq("id", auth.user.id).maybeSingle();
     return (
       <Shell title={t("admin.title")}>
-        <p className="text-slate-600">{t("admin.notStaff")}</p>
+        <div className="card max-w-2xl space-y-3 p-6">
+          <p className="font-semibold text-navy">{t("admin.notStaff")}</p>
+          <p className="text-sm text-slate-600">
+            {t("admin.signedInAs", { who: auth.user.phone ? `+${auth.user.phone}` : (auth.user.email ?? auth.user.id) })}
+          </p>
+          <p className="text-sm text-slate-600">{t("admin.grantHow")}</p>
+          <CopyText text={grantSql(auth.user.id, me?.full_name)} />
+        </div>
         <form action={signOut}><button className="btn-outline mt-4">{t("admin.logout")}</button></form>
       </Shell>
     );
@@ -279,6 +288,12 @@ export default async function AdminPage({ params, searchParams }: PageProps<"/[l
       )}
     </Shell>
   );
+}
+
+/** The SQL that makes this account an admin; only someone with access to the Supabase project can run it. */
+function grantSql(userId: string, name: unknown) {
+  const fullName = (typeof name === "string" && name.trim() ? name.trim() : "Admin").slice(0, 80).replace(/'/g, "''");
+  return `insert into public.staff (user_id, full_name, role)\nvalues ('${userId}', '${fullName}', 'admin')\non conflict (user_id) do nothing;`;
 }
 
 function Shell({ title, aside, children }: { title: string; aside?: React.ReactNode; children: React.ReactNode }) {

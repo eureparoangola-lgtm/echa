@@ -270,7 +270,7 @@
     "email": "Email",
     "password": "Palavra-passe",
     "logout": "Sair",
-    "notStaff": "Esta conta não tem acesso ao back office.",
+    "notStaff": "Esta conta ainda não tem acesso ao back office.",
     "loginError": "Email ou palavra-passe errados.",
     "notConfigured": "O Supabase ainda não está configurado.",
     "bookings": "Reservas",
@@ -306,7 +306,11 @@
       "customer": "cliente",
       "driver": "motorista",
       "staff": "equipa"
-    }
+    },
+    "withPhone": "Telefone",
+    "withEmail": "Email",
+    "signedInAs": "Sessão iniciada como {who}.",
+    "grantHow": "Para lhe dar acesso de administrador: no Supabase, abra SQL Editor → New query, cole esta linha, carregue em Run e depois recarregue esta página."
   },
   "pwa": {
     "install": "Instalar a app",
@@ -318,7 +322,7 @@
   },
   "auth": {
     "title": "Entrar ou criar conta",
-    "subtitle": "Só precisa do seu número de telefone. Enviamos um código por SMS.",
+    "subtitle": "Só precisa do seu número de telefone. Enviamos um código por WhatsApp.",
     "phone": "Número de telefone",
     "sendCode": "Receber código por SMS",
     "sending": "A enviar…",
@@ -333,11 +337,18 @@
     "continue": "Continuar",
     "errors": {
       "phone": "Número de telefone inválido.",
-      "send": "Não foi possível enviar o SMS. Tente de novo dentro de um minuto.",
+      "send": "Não foi possível enviar o código. Tente de novo dentro de um minuto.",
       "code": "Código errado ou expirado.",
       "name": "Indique o seu nome.",
-      "notConfigured": "O início de sessão ainda não está disponível."
-    }
+      "notConfigured": "O início de sessão ainda não está disponível.",
+      "paste": "Não encontrámos um código copiado. Escreva-o no campo acima."
+    },
+    "sendCodeWhatsapp": "Receber código por WhatsApp",
+    "codeSentWhatsapp": "Enviámos um código por WhatsApp para {phone}.",
+    "codeHintWhatsapp": "No WhatsApp, toque em «Copiar código» e volte aqui. O código entra sozinho ou com o botão abaixo.",
+    "paste": "Colar código",
+    "useSms": "Não recebeu? Receber por SMS",
+    "useWhatsapp": "Receber por WhatsApp"
   },
   "account": {
     "title": "A minha conta",
