@@ -10,7 +10,7 @@ const VAPID = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "";
 type State = "loading" | "unsupported" | "ios-install" | "blocked" | "off" | "on";
 
 /** Turns web push on or off for this device. Must be used by a signed-in user. */
-export function NotificationToggle({ hint, showTest = false }: { hint: "customer" | "staff"; showTest?: boolean }) {
+export function NotificationToggle({ hint, showTest = false, dark = false }: { hint: "customer" | "staff"; showTest?: boolean; dark?: boolean }) {
   const t = useTranslations("notifications");
   const locale = useLocale();
   const [state, setState] = useState<State>("loading");
@@ -34,7 +34,7 @@ export function NotificationToggle({ hint, showTest = false }: { hint: "customer
     })().catch(() => setState("unsupported"));
   }, [locale]);
 
-  if (!VAPID) return <p className="text-sm text-slate-500">{t("notConfigured")}</p>;
+  if (!VAPID) return <p className={`text-sm ${dark ? "text-white/50" : "text-slate-500"}`}>{t("notConfigured")}</p>;
 
   const enable = async () => {
     setBusy(true);
@@ -75,27 +75,27 @@ export function NotificationToggle({ hint, showTest = false }: { hint: "customer
   };
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-mist p-4">
+    <div className={dark ? "a-card p-4" : "rounded-xl border border-slate-200 bg-mist p-4"}>
       <div className="flex items-start gap-3">
-        {state === "on" ? <BellRing className="shrink-0 text-brand" /> : state === "blocked" ? <BellOff className="shrink-0 text-slate-400" /> : <Bell className="shrink-0 text-navy" />}
+        {state === "on" ? <BellRing className="shrink-0 text-brand" /> : state === "blocked" ? <BellOff className="shrink-0 text-slate-400" /> : <Bell className={`shrink-0 ${dark ? "text-cyan" : "text-navy"}`} />}
         <div className="min-w-0 flex-1 text-sm">
-          <p className="font-semibold text-navy">{state === "on" ? t("enabled") : t("title")}</p>
-          <p className="text-slate-600">
+          <p className={`font-semibold ${dark ? "text-white" : "text-navy"}`}>{state === "on" ? t("enabled") : t("title")}</p>
+          <p className={dark ? "text-white/60" : "text-slate-600"}>
             {state === "unsupported" ? t("unsupported") : state === "ios-install" ? t("iosInstall") : state === "blocked" ? t("blocked") : t(hint === "staff" ? "staffHint" : "customerHint")}
           </p>
-          {message && <p role="alert" className="mt-1 text-red-600">{message}</p>}
+          {message && <p role="alert" className={`mt-1 ${dark ? "text-red-400" : "text-red-600"}`}>{message}</p>}
         </div>
       </div>
       {(state === "off" || state === "on") && (
         <div className="mt-3 flex flex-wrap gap-2">
           {state === "off" ? (
-            <button type="button" className="btn-primary py-2" disabled={busy} onClick={enable}>{t("enable")}</button>
+            <button type="button" className={dark ? "a-btn py-2" : "btn-primary py-2"} disabled={busy} onClick={enable}>{t("enable")}</button>
           ) : (
             <>
               {showTest && (
                 <button
                   type="button"
-                  className="btn-primary py-2"
+                  className={dark ? "a-btn py-2" : "btn-primary py-2"}
                   disabled={busy}
                   onClick={async () => {
                     setBusy(true);
@@ -107,7 +107,7 @@ export function NotificationToggle({ hint, showTest = false }: { hint: "customer
                   {t("test")}
                 </button>
               )}
-              <button type="button" className="btn-outline py-2" disabled={busy} onClick={disable}>{t("disable")}</button>
+              <button type="button" className={dark ? "a-btn-ghost py-2" : "btn-outline py-2"} disabled={busy} onClick={disable}>{t("disable")}</button>
             </>
           )}
         </div>

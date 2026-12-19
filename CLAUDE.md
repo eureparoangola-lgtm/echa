@@ -4,7 +4,9 @@ Bilingual booking app for a car rental company in Luanda, Angola. Next.js 16 (Ap
 
 ## Layout
 
-- `src/app/[locale]/`: pages. `reservar/actions.ts` creates bookings; `reserva/actions.ts` looks them up; `admin/` is the staff back office.
+- `src/app/[locale]/(site)/`: the light website (home, frota, reservar, conta, admin back office) with its own layout (header, footer, install banner). `reserva/actions.ts` looks bookings up.
+- `src/app/[locale]/app/`: the dark app (inicio, frota, reservar, viagens, eventos, perfil) with `components/app/*`. `motorista/[token]` is the driver page (no login; the token is the access).
+- `src/lib/actions/`: server actions shared by site and app: `booking.ts` creates bookings, `account.ts` profile and push, `trip.ts` inspections, SOS and driver actions.
 - `src/lib/`: pure logic (`pricing.ts`, `booking.ts`, `format.ts`, `dates.ts`, `extras.ts`, `types.ts`) plus `fleet.ts` (Supabase with fallback to `fleet-data.ts`) and `business.ts` (phone, address, hours).
 - `src/proxy.ts`: Next 16 proxy (formerly middleware): locale routing and Supabase session refresh for signed-in users.
 - Customers sign in by phone (`components/PhoneLogin.tsx`, Supabase SMS OTP with WebOTP autofill); `lib/auth.ts` reads the session. `lib/push.ts` sends web push (VAPID, `web-push`); `public/sw.js` shows notifications; `components/InstallBanner.tsx` handles the install prompt.
@@ -25,4 +27,6 @@ Bilingual booking app for a car rental company in Luanda, Angola. Next.js 16 (Ap
 - Custom CSS classes in `globals.css` are Tailwind `@utility` blocks, not plain classes.
 - `PhoneLogin` is rendered inside the booking form, so it must not contain a `<form>` (nested forms break) and its buttons must be `type="button"`.
 - Every new booking status needs a `push.status.<status>` text in both message files.
-- App mode: an inline script in `[locale]/layout.tsx` adds `html.app` before first paint when the site runs installed (or with `?app=1`). Style app-only differences with the Tailwind `app:` variant; `AppSplash`, `AppTopBar`, `AppTabBar` and `/app` (`AppWelcome`) make up the app shell. Keep the `page-in` transition opacity-only: a transform breaks `position: fixed` screens.
+- App mode: an inline script in `[locale]/layout.tsx` adds `html.app` on `/app` paths and when installed, and sends an installed app from site pages to the matching `/app` page. App screens use the dark utilities in `globals.css` (`a-card`, `a-btn`, `a-btn-ghost`, `a-chip`, `a-field`, `a-badge`) on `bg-night`, with navy `#071d4f`, brand `#005bff` and cyan `#009dff`. Keep page transitions opacity-only: a transform breaks `position: fixed` screens.
+- Private uploads (documents, inspection photos) go to the `private-files` bucket through `lib/files.ts` and are shown with signed URLs only.
+- New database changes go in a new, re-runnable migration file (`if not exists`, `drop policy if exists`, `on conflict do nothing`).

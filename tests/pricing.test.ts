@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { estimate, newReference, rentalDays } from "../src/lib/pricing.ts";
+import { estimate, newHandoverCode, newReference, rentalDays } from "../src/lib/pricing.ts";
 
 const d = (s: string) => new Date(s);
 
@@ -19,7 +19,7 @@ test("self-drive total is price per day times days", () => {
     end: d("2027-01-04T09:00:00+01:00"),
     driverFeePerDay: null,
   });
-  assert.deepEqual(e, { days: 3, vehicleTotal: 450000, driverTotal: 0, total: 450000, needsQuote: false });
+  assert.deepEqual(e, { days: 3, vehicleTotal: 450000, driverTotal: 0, extrasTotal: 0, extrasToConfirm: false, discount: 0, total: 450000, needsQuote: false });
 });
 
 test("with driver needs a quote until the driver fee is set", () => {
@@ -45,4 +45,24 @@ test("transfers, events, protocol and on-request vehicles always need a quote", 
 
 test("references are ECH- plus six readable characters", () => {
   for (let i = 0; i < 200; i++) assert.match(newReference(), /^ECH-[2-9A-HJ-NP-Z]{6}$/);
+});
+
+test("app discount and extras", () => {
+  const span = { start: new Date("2027-01-10T09:00:00+01:00"), end: new Date("2027-01-12T09:00:00+01:00") };
+  const e = estimate({
+    vehicle: { pricePerDay: 500000, listPricePerDay: 610000 },
+    service: "self_drive",
+    driverFeePerDay: null,
+    extras: ["name_sign", "wifi"],
+    ...span,
+  });
+  assert.equal(e.days, 2);
+  assert.equal(e.discount, 220000);
+  assert.equal(e.extrasToConfirm, true); // Wi-Fi price not published yet
+  assert.equal(e.total, 1000000);
+});
+
+test("handover code is six digits", () => {
+  assert.match(newHandoverCode(), /^\d{6}$/);
+  assert.equal(newHandoverCode(() => 0.000001), "000001");
 });

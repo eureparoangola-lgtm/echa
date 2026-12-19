@@ -61,4 +61,40 @@ export type Booking = {
   estimated_total_kz: number | null;
   staff_notes: string | null;
   created_at: string;
+  user_id?: string | null;
+  payment_method?: PaymentMethod | null;
+  trip_mode?: TripMode | null;
+  convoy?: ConvoyItem[] | null;
+  preferences?: Preferences | null;
+  driver_name?: string | null;
+  driver_phone?: string | null;
+  vehicle_plate?: string | null;
+  trip_stage?: TripStage | null;
+  driver_lat?: number | null;
+  driver_lng?: number | null;
+  driver_seen_at?: string | null;
+  handover_code?: string | null;
+  handed_over_at?: string | null;
+};
+
+export const PAYMENT_METHODS = ["mcx_express", "mcx_reference", "card", "transfer"] as const;
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+
+export const TRIP_MODES = ["leisure", "executive", "events", "tourism"] as const;
+export type TripMode = (typeof TRIP_MODES)[number];
+
+export const TRIP_STAGES = ["en_route", "delivered", "returned"] as const;
+export type TripStage = (typeof TRIP_STAGES)[number];
+
+export type ConvoyItem = { slug: string; name: string; qty: number };
+
+export const MUSIC = ["silence", "soft", "kizomba", "radio"] as const;
+export const LANGUAGES = ["pt", "en", "fr"] as const;
+export const DRESS = ["formal", "smart"] as const;
+export type Preferences = {
+  ac?: number;
+  music?: (typeof MUSIC)[number];
+  water?: boolean;
+  language?: (typeof LANGUAGES)[number];
+  dress?: (typeof DRESS)[number];
 };

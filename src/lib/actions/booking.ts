@@ -6,12 +6,13 @@ import { notifyStaffNewBooking } from "@/lib/push";
 import { redirect } from "@/i18n/navigation";
 import { validateBooking, type BookingErrorKey, type ValidBooking } from "@/lib/booking";
 import { driverFeePerDay } from "@/lib/business";
-import { getVehicle } from "@/lib/fleet";
 import { formatDateTime, formatKz } from "@/lib/format";
-import { estimate, newReference, type Estimate } from "@/lib/pricing";
+import { estimate, newHandoverCode, newReference, type Estimate } from "@/lib/pricing";
+import { cleanConvoy } from "@/lib/convoy";
+import { getFleet } from "@/lib/fleet";
 import { serviceRoleConfigured } from "@/lib/supabase/config";
 import { serviceClient } from "@/lib/supabase/server";
-import type { Vehicle } from "@/lib/types";
+import type { ConvoyItem, Vehicle } from "@/lib/types";
 
 export type BookingState =
   | { status: "idle" }
@@ -43,10 +44,24 @@ function readForm(fd: FormData) {
     notes: str("notes"),
     consent: fd.get("consent") === "on",
     locale: str("locale") === "en" ? "en" : "pt",
+    paymentMethod: str("paymentMethod") || null,
+    tripMode: str("tripMode") || null,
+    preferences: json(str("preferences")),
+    convoy: json(str("convoy")),
+    source: str("source") === "app" ? "app" : "web",
   };
 }
 
-async function summaryText(b: ValidBooking, vehicle: Vehicle | null, est: Estimate, reference?: string) {
+function json(raw: string): unknown {
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
+async function summaryText(b: ValidBooking, vehicle: Vehicle | null, est: Estimate, convoy: ConvoyItem[], reference?: string) {
   const t = await getTranslations({ locale: b.locale });
   const lines = [
     reference ? `${t("manage.reference")}: ${reference}` : null,
@@ -56,6 +71,8 @@ async function summaryText(b: ValidBooking, vehicle: Vehicle | null, est: Estima
     `${t("manage.pickup")}: ${t(`locations.${b.pickupLocation}`)}${b.pickupAddress ? ` — ${b.pickupAddress}` : ""}`,
     `${t("manage.return")}: ${t(`locations.${b.returnLocation}`)}${b.returnAddress ? ` — ${b.returnAddress}` : ""}`,
     b.flightNumber ? `${t("booking.flight")}: ${b.flightNumber}` : null,
+    convoy.length ? `${t("app.convoy.title")}: ${convoy.map((c) => `${c.qty}× ${c.name}`).join(", ")}` : null,
+    b.paymentMethod ? `${t("app.checkout.payment")}: ${t(`app.pay.${b.paymentMethod}.title`)}` : null,
     b.extras.length ? `${t("booking.extras")}: ${b.extras.map((e) => t(`extras.${e}`)).join(", ")}` : null,
     `${t("booking.name")}: ${b.name}`,
     `${t("booking.phone")}: ${b.phone}`,
@@ -81,7 +98,9 @@ export async function createBooking(_prev: BookingState, fd: FormData): Promise<
   if (!result.ok) return { status: "error", error: result.error };
   const b = result.value;
 
-  const vehicle = b.vehicleSlug ? await getVehicle(b.vehicleSlug) : null;
+  const fleet = await getFleet();
+  const vehicle = b.vehicleSlug ? (fleet.find((v) => v.slug === b.vehicleSlug) ?? null) : null;
+  const convoy = cleanConvoy(b.convoy, fleet);
   if (b.vehicleSlug && !vehicle) return { status: "error", error: "vehicle" };
   if (vehicle && b.service === "self_drive" && !vehicle.selfDrive) return { status: "error", error: "selfDrive" };
 
@@ -91,11 +110,17 @@ export async function createBooking(_prev: BookingState, fd: FormData): Promise<
     start: b.start,
     end: b.end,
     driverFeePerDay: driverFeePerDay(),
+    extras: b.extras,
   });
+  // Convoys are always quoted by the team.
+  if (convoy.length > 0) {
+    est.total = null;
+    est.needsQuote = true;
+  }
 
   if (!serviceRoleConfigured()) {
     const t = await getTranslations({ locale: b.locale, namespace: "booking" });
-    return { status: "demo", whatsappText: `${t("title")} — E.CHABANGO\n\n${await summaryText(b, vehicle, est)}` };
+    return { status: "demo", whatsappText: `${t("title")} — E.CHABANGO\n\n${await summaryText(b, vehicle, est, convoy)}` };
   }
 
   const db = serviceClient();
@@ -125,6 +150,11 @@ export async function createBooking(_prev: BookingState, fd: FormData): Promise<
       locale: b.locale,
       days: est.days,
       estimated_total_kz: est.total,
+      payment_method: b.paymentMethod,
+      trip_mode: b.tripMode,
+      convoy: convoy.length ? convoy : null,
+      preferences: b.preferences,
+      handover_code: newHandoverCode(),
     });
     if (!error) reference = candidate;
     else if (error.code !== "23505") {
@@ -139,6 +169,9 @@ export async function createBooking(_prev: BookingState, fd: FormData): Promise<
   const ref = reference;
   after(() => notifyStaffNewBooking({ reference: ref, name: b.name, service: b.service, startAt: b.start }));
 
+  if (b.source === "app") {
+    redirect({ href: { pathname: "/app/viagens", query: { ref: reference, new: "1" } }, locale: b.locale });
+  }
   redirect({ href: { pathname: "/reservar/obrigado", query: { ref: reference } }, locale: b.locale });
   return { status: "idle" };
 }

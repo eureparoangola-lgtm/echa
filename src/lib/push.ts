@@ -100,7 +100,7 @@ export async function notifyCustomerStatus(b: { userId: string; reference: strin
     return {
       title: t("push.statusTitle", { reference: b.reference }),
       body: t(`push.status.${b.status}`),
-      url: localePath(locale, "/conta"),
+      url: localePath(locale, `/app/viagens?ref=${b.reference}`),
       tag: `booking-${b.reference}`,
     };
   });
@@ -110,6 +110,35 @@ export async function notifyTest(userId: string): Promise<number> {
   const subs = await subscriptionsFor([userId]);
   return send(subs, async (locale) => {
     const t = await getTranslations({ locale });
-    return { title: t("push.testTitle"), body: t("push.testBody"), url: localePath(locale, "/conta") };
+    return { title: t("push.testTitle"), body: t("push.testBody"), url: localePath(locale, "/app/perfil") };
+  });
+}
+
+export async function notifyCustomerTrip(b: { userId: string; reference: string; stage: "en_route" | "delivered" | "returned" }) {
+  if (!pushConfigured()) return;
+  const subs = await subscriptionsFor([b.userId]);
+  await send(subs, async (locale) => {
+    const t = await getTranslations({ locale });
+    return {
+      title: t("push.statusTitle", { reference: b.reference }),
+      body: t(`push.trip.${b.stage}`),
+      url: localePath(locale, `/app/viagens?ref=${b.reference}`),
+      tag: `trip-${b.reference}`,
+    };
+  });
+}
+
+export async function notifyStaffSos(s: { kind: string; reference: string | null; plate: string | null; phone: string | null }) {
+  if (!pushConfigured()) return;
+  const { data: staff } = await serviceClient().from("staff").select("user_id");
+  const subs = await subscriptionsFor((staff ?? []).map((x) => x.user_id as string));
+  await send(subs, async (locale) => {
+    const t = await getTranslations({ locale });
+    return {
+      title: t("push.sosTitle", { kind: t(`app.sos.kinds.${s.kind}`) }),
+      body: [s.reference, s.plate, s.phone].filter(Boolean).join(" · ") || t("push.sosBody"),
+      url: localePath(locale, "/admin#sos"),
+      tag: `sos-${Date.now()}`,
+    };
   });
 }

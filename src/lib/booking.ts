@@ -2,7 +2,7 @@ import { z } from "zod";
 import { EXTRAS_LIST } from "./extras.ts";
 import { fromLuandaInput } from "./dates.ts";
 import { normalizePhone } from "./format.ts";
-import { LOCATIONS, SERVICES } from "./types.ts";
+import { DRESS, LANGUAGES, LOCATIONS, MUSIC, PAYMENT_METHODS, SERVICES, TRIP_MODES, type Preferences } from "./types.ts";
 
 export type BookingErrorKey =
   | "generic"
@@ -51,6 +51,22 @@ export const bookingSchema = z.object({
   notes: optionalText(2000),
   consent: z.literal(true),
   locale: z.enum(["pt", "en"]),
+  paymentMethod: z.enum(PAYMENT_METHODS).nullable().optional(),
+  tripMode: z.enum(TRIP_MODES).nullable().optional(),
+  preferences: z
+    .object({
+      ac: z.number().int().min(16).max(28).optional(),
+      music: z.enum(MUSIC).optional(),
+      water: z.boolean().optional(),
+      language: z.enum(LANGUAGES).optional(),
+      dress: z.enum(DRESS).optional(),
+    })
+    .strict()
+    .nullable()
+    .optional(),
+  /** Raw convoy from the browser; the server action checks it against the fleet. */
+  convoy: z.array(z.unknown()).max(12).nullable().optional(),
+  source: z.enum(["web", "app"]).optional(),
 });
 
 export type BookingInput = z.input<typeof bookingSchema>;
@@ -73,6 +89,11 @@ export type ValidBooking = {
   nif: string | null;
   notes: string | null;
   locale: "pt" | "en";
+  paymentMethod: (typeof PAYMENT_METHODS)[number] | null;
+  tripMode: (typeof TRIP_MODES)[number] | null;
+  preferences: Preferences | null;
+  convoy: unknown[];
+  source: "web" | "app";
 };
 
 /** Validates a booking request. Vehicle existence and self-drive rules are checked by the caller. */
@@ -122,6 +143,11 @@ export function validateBooking(
       nif: d.nif,
       notes: d.notes,
       locale: d.locale,
+      paymentMethod: d.paymentMethod ?? null,
+      tripMode: d.tripMode ?? null,
+      preferences: d.preferences && Object.keys(d.preferences).length ? d.preferences : null,
+      convoy: d.convoy ?? [],
+      source: d.source ?? "web",
     },
   };
 }

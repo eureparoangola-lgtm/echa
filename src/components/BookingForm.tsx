@@ -2,7 +2,7 @@
 import { useActionState, useMemo, useState } from "react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import { createBooking, type BookingState } from "@/app/[locale]/reservar/actions";
+import { createBooking, type BookingState } from "@/lib/actions/booking";
 import { SERVICES, LOCATIONS, type Service, type Location, type Vehicle } from "@/lib/types";
 import { EXTRAS_BY_SERVICE } from "@/lib/extras";
 import { estimate } from "@/lib/pricing";

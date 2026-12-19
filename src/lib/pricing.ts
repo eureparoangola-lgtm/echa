@@ -1,4 +1,5 @@
 import type { Service, Vehicle } from "./types.ts";
+import { extrasTotal } from "./extras.ts";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -13,6 +14,12 @@ export type Estimate = {
   days: number;
   vehicleTotal: number | null;
   driverTotal: number | null;
+  /** Priced extras (Wi-Fi, decoration...). */
+  extrasTotal: number;
+  /** Some chosen extras have no published price yet: the team confirms them. */
+  extrasToConfirm: boolean;
+  /** List price minus price, for the days booked ("Desconto App"). */
+  discount: number;
   /** null when any part is "on request": the team sends a quote. */
   total: number | null;
   needsQuote: boolean;
@@ -22,11 +29,12 @@ export type Estimate = {
 export const QUOTE_SERVICES: readonly Service[] = ["transfer", "event", "protocol"];
 
 export function estimate(opts: {
-  vehicle: Pick<Vehicle, "pricePerDay"> | null;
+  vehicle: (Pick<Vehicle, "pricePerDay"> & Partial<Pick<Vehicle, "listPricePerDay">>) | null;
   service: Service;
   start: Date;
   end: Date;
   driverFeePerDay: number | null;
+  extras?: readonly string[];
 }): Estimate {
   const days = rentalDays(opts.start, opts.end);
   const vehicleTotal =
@@ -39,11 +47,18 @@ export function estimate(opts: {
       : null;
   const needsQuote =
     QUOTE_SERVICES.includes(opts.service) || vehicleTotal == null || driverTotal == null;
+  const ex = extrasTotal(opts.extras ?? [], days);
+  const list = opts.vehicle?.listPricePerDay ?? null;
+  const price = opts.vehicle?.pricePerDay ?? null;
+  const discount = list != null && price != null && list > price ? (list - price) * days : 0;
   return {
     days,
     vehicleTotal,
     driverTotal,
-    total: needsQuote || vehicleTotal == null || driverTotal == null ? null : vehicleTotal + driverTotal,
+    extrasTotal: ex.total,
+    extrasToConfirm: ex.toConfirm,
+    discount,
+    total: needsQuote || vehicleTotal == null || driverTotal == null ? null : vehicleTotal + driverTotal + ex.total,
     needsQuote,
   };
 }
@@ -54,4 +69,9 @@ export function newReference(random: () => number = Math.random): string {
   let s = "";
   for (let i = 0; i < 6; i++) s += alphabet[Math.floor(random() * alphabet.length)];
   return `ECH-${s}`;
+}
+
+/** Six-digit code the customer shows the driver at handover ("Chave digital"). */
+export function newHandoverCode(random: () => number = Math.random): string {
+  return String(Math.floor(random() * 1_000_000)).padStart(6, "0");
 }

@@ -11,6 +11,8 @@
   --color-cyan: #009dff;
   --color-ink: #0b1220;
   --color-mist: #f3f6fc;
+  /* App background: a deeper navy, so cards in --color-navy stand out. */
+  --color-night: #030c24;
   --font-sans: var(--font-cairo), ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -55,6 +57,58 @@ body {
   @apply inline-flex items-center rounded-full border px-3 py-1.5 text-sm font-medium transition;
 }
 
+/* ---- App (pages under /app) ---------------------------------------------- */
+
+@utility a-card {
+  @apply rounded-3xl border border-white/10 bg-white/[0.045];
+}
+@utility a-btn {
+  @apply btn bg-gradient-to-r from-brand to-cyan text-white shadow-lg shadow-brand/30 active:scale-[0.98];
+}
+@utility a-btn-ghost {
+  @apply btn border border-white/15 bg-white/5 text-white active:scale-[0.98];
+}
+@utility a-chip {
+  @apply inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 px-4 py-2 text-sm font-semibold whitespace-nowrap text-white/80 transition active:scale-95;
+}
+@utility a-chip-on {
+  @apply border-brand bg-brand text-white shadow-md shadow-brand/30;
+}
+@utility a-field {
+  @apply block w-full rounded-2xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-white outline-none placeholder:text-white/40 focus:border-cyan focus:ring-2 focus:ring-cyan/20;
+  color-scheme: dark;
+}
+@utility a-label {
+  @apply mb-1.5 block text-xs font-semibold tracking-wider text-white/55 uppercase;
+}
+@utility a-badge {
+  @apply inline-flex items-center gap-1 rounded-lg bg-cyan/15 px-2.5 py-1 text-xs font-bold text-cyan;
+}
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes headlights {
+  0% { filter: brightness(0) contrast(1.2); opacity: 0; transform: scale(0.94); }
+  45% { filter: brightness(0.25); opacity: 1; }
+  100% { filter: brightness(1); opacity: 1; transform: scale(1); }
+}
+@keyframes glow-on {
+  0%, 40% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes load-bar {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes pulse-ring {
+  0% { transform: scale(0.6); opacity: 0.8; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+
 /* ---- Installed app ------------------------------------------------------- */
 
 html {
@@ -63,7 +117,7 @@ html {
 
 html.app body {
   overscroll-behavior-y: none;
-  background: var(--color-mist);
+  background: var(--color-night);
 }
 
 html.app :where(nav, button, .no-select) {
@@ -83,7 +137,7 @@ html.app :where(nav, button, .no-select) {
 }
 html.app:not(.splash-done) .app-splash {
   display: flex;
-  animation: splash-out 0.45s ease-in 2.35s forwards;
+  animation: splash-out 0.4s ease-in 2.1s forwards;
 }
 @keyframes splash-out {
   to { opacity: 0; visibility: hidden; }
@@ -135,4 +189,21 @@ html.app:not(.splash-done) .app-splash {
   .road, .showroom-track, .wheel { animation: none !important; }
   html.app:not(.splash-done) .app-splash { animation-delay: 1s; }
   .app-splash * { animation-duration: 0.01s !important; }
+}
+
+/* Live trip map: dark while tiles load (or when offline). */
+.leaflet-container {
+  /* Own stacking context, so map controls never rise above sheets and bars. */
+  isolation: isolate;
+  z-index: 0;
+  background: var(--color-navy);
+  font-family: inherit;
+}
+.leaflet-control-attribution {
+  background: rgba(3, 12, 36, 0.7) !important;
+  color: rgba(255, 255, 255, 0.6) !important;
+  font-size: 9px;
+}
+.leaflet-control-attribution a {
+  color: rgba(255, 255, 255, 0.8) !important;
 }

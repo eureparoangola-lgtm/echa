@@ -74,7 +74,9 @@
     "child_seat": "Child seat",
     "english_driver": "English-speaking driver",
     "name_sign": "Name sign at the airport",
-    "extra_driver": "Additional driver (self-drive)"
+    "extra_driver": "Additional driver (self-drive)",
+    "wifi": "On-board Wi-Fi",
+    "escort": "Escort vehicle"
   },
   "statuses": {
     "requested": "Request received",
@@ -286,7 +288,25 @@
     "vapidText": "Generate the keys, copy them into the Vercel environment variables and redeploy. The keys are created in this browser and are not sent anywhere.",
     "vapidGenerate": "Generate keys",
     "copy": "Copy",
-    "copied": "Copied"
+    "copied": "Copied",
+    "openMap": "Open map",
+    "handled": "Handled",
+    "documents": "Documents to check",
+    "doc": {
+      "verified": "Verify",
+      "rejected": "Reject"
+    },
+    "driverName": "Driver",
+    "driverPhone": "Driver's phone",
+    "plate": "Plate",
+    "saveDriver": "Save driver",
+    "driverLink": "Driver link",
+    "sendToDriver": "Send to driver",
+    "by": {
+      "customer": "customer",
+      "driver": "driver",
+      "staff": "staff"
+    }
   },
   "pwa": {
     "install": "Install the app",
@@ -354,20 +374,519 @@
       "cancelled": "Your booking was cancelled."
     },
     "testTitle": "E.CHABANGO",
-    "testBody": "Notifications are working."
+    "testBody": "Notifications are working.",
+    "trip": {
+      "en_route": "Your car is on its way. Follow it on the map.",
+      "delivered": "Car handed over. Have a good trip!",
+      "returned": "Car returned. Thank you for travelling with us."
+    },
+    "sosTitle": "SOS: {kind}",
+    "sosBody": "New assistance request from the app."
   },
   "app": {
     "welcomeTitle": "Welcome to E.CHABANGO",
     "welcomeText": "Book cars with or without a driver in a few taps. Sign in or create your account with your phone.",
     "explore": "Explore the fleet first",
     "staff": "I'm on the team",
-    "loading": "Loading"
+    "loading": "Loading",
+    "splashLoading": "Loading the fleet in Luanda…",
+    "since": "Since {year} · Angola",
+    "back": "Back",
+    "book": "Book",
+    "bookNow": "Book now",
+    "favorite": "Favourite",
+    "luggageFit": "{count, plural, one {Fits # suitcase} other {Fits # suitcases}}",
+    "onboarding": {
+      "title": "How are you travelling today?",
+      "subtitle": "Tailor the app in seconds",
+      "idChip": "Quick check with ID card or passport",
+      "idInfo": "After signing in, add your ID or passport and driving licence in Profile. The team checks them so pickup is faster.",
+      "continue": "Continue",
+      "haveAccount": "I have an account · Sign in"
+    },
+    "modes": {
+      "leisure": {
+        "title": "Personal and leisure",
+        "text": "Quick, flexible rental"
+      },
+      "executive": {
+        "title": "Executive and protocol",
+        "text": "VIP transfers and company fleets"
+      },
+      "events": {
+        "title": "Weddings and events",
+        "text": "Decorated cars and coordination"
+      },
+      "tourism": {
+        "title": "Tourism in Angola",
+        "text": "Trips and prepared 4x4s"
+      }
+    },
+    "search": {
+      "placeholder": "Say where, how many people or the occasion…",
+      "clear": "Clear",
+      "speak": "Speak",
+      "example1": "Wedding with 20 guests",
+      "example2": "2 cars for business, 6 people, tomorrow",
+      "example3": "Weekend in Kalandula, 4 people",
+      "people": "{count, plural, one {# person} other {# people}}",
+      "cars": "{count, plural, one {# vehicle} other {# vehicles}}",
+      "occasion": {
+        "wedding": "Wedding",
+        "protocol": "Protocol",
+        "business": "Business",
+        "airport": "Airport",
+        "tourism": "Tourism",
+        "economy": "Budget",
+        "luxury": "Luxury"
+      },
+      "withDriver": "With driver",
+      "selfDrive": "Self-drive",
+      "when": {
+        "today": "Today",
+        "tomorrow": "Tomorrow",
+        "weekend": "Weekend"
+      },
+      "noMatch": "We couldn't find a combination. Message us on WhatsApp and we'll put together an offer.",
+      "seatsTotal": "{count, plural, one {# seat in total} other {# seats in total}}",
+      "quote": "On request",
+      "day": "day"
+    },
+    "delivery": {
+      "label": "Deliver to",
+      "places": {
+        "office": "Mutamba, Luanda",
+        "airport_aiaan": "AIAAN Airport",
+        "talatona": "Talatona",
+        "kilamba": "Kilamba",
+        "ilha": "Ilha de Luanda",
+        "viana": "Viana",
+        "benfica": "Benfica"
+      }
+    },
+    "home": {
+      "trips": "My trips",
+      "hello": "Hello, {name}",
+      "helloGuest": "Hello",
+      "featured": "Highlights",
+      "seeFleet": "See fleet",
+      "badgeNew": "Featured",
+      "quick": "Quick access",
+      "changeMode": "Change trip mode"
+    },
+    "short": {
+      "seats": "{count, plural, one {# seat} other {# seats}}",
+      "bags": "{count, plural, one {# bag} other {# bags}}"
+    },
+    "quick": {
+      "selfDrive": {
+        "title": "Self-drive",
+        "text": "You drive"
+      },
+      "withDriver": {
+        "title": "With driver",
+        "text": "Professional driver"
+      },
+      "transfer": {
+        "title": "Executive transfer",
+        "text": "Airport and protocol"
+      },
+      "protocol": {
+        "title": "Protocol service",
+        "text": "Companies and embassies"
+      },
+      "events": {
+        "title": "Events",
+        "text": "Luxury cars"
+      },
+      "wedding": {
+        "title": "Wedding cortège",
+        "text": "Build your cortège"
+      },
+      "tourism": {
+        "title": "Trips",
+        "text": "Tourism in Angola"
+      }
+    },
+    "fleet": {
+      "title": "Our fleet",
+      "subtitle": "{count, plural, one {# vehicle in the fleet} other {# vehicles in the fleet}}",
+      "usage": {
+        "selfDrive": "Self-drive",
+        "offroad": "Off-road / provinces",
+        "seven": "7+ seats"
+      },
+      "compare": "Compare",
+      "selected": "{count} of {max} to compare",
+      "clear": "Clear",
+      "compareNow": "Compare"
+    },
+    "grade": {
+      "city": "City / asphalt",
+      "coast": "Coast and dirt",
+      "province": "4x4 · Provinces"
+    },
+    "gradeText": {
+      "city": "Best for Luanda and paved roads.",
+      "coast": "Asphalt and light dirt roads, such as trips to the beach.",
+      "province": "Ready for provincial and unpaved roads."
+    },
+    "compare": {
+      "title": "Compare",
+      "price": "Price/day",
+      "category": "Category",
+      "seats": "Seats",
+      "luggage": "Luggage",
+      "road": "Road",
+      "transmission": "Gearbox",
+      "driver": "Driver",
+      "pickTwo": "Pick at least two vehicles in the fleet."
+    },
+    "vehicle": {
+      "road": "Road type",
+      "luggage": "Boot",
+      "cityWarning": "For dirt roads in the provinces, choose a 4x4.",
+      "mediaRequest": "Hello E.CHABANGO! Could you send photos or a video of the inside and outside of the {name}?",
+      "askMedia": "Ask for photos and a 360° video on WhatsApp"
+    },
+    "custom": {
+      "title": "Customise your rental",
+      "driver": "With driver",
+      "driverText": "Professional driver",
+      "priceToConfirm": "price to be confirmed",
+      "free": "Free",
+      "plusToConfirm": "+ extras priced by the team"
+    },
+    "extras": {
+      "wifi": {
+        "title": "On-board Wi-Fi",
+        "text": "Mobile internet in the car"
+      },
+      "decoration": {
+        "title": "Wedding decoration",
+        "text": "Flowers and ribbons"
+      },
+      "escort": {
+        "title": "Escort vehicle",
+        "text": "Protocol support SUV"
+      },
+      "child_seat": {
+        "title": "Child seat",
+        "text": "Fitted before delivery"
+      },
+      "name_sign": {
+        "title": "Name sign",
+        "text": "On arrival at the airport"
+      },
+      "english_driver": {
+        "title": "English-speaking driver",
+        "text": "For visitors"
+      },
+      "extra_driver": {
+        "title": "Additional driver",
+        "text": "Self-drive"
+      }
+    },
+    "checkout": {
+      "title": "Confirm booking",
+      "withDriver": "With driver",
+      "selfDrive": "Self-drive",
+      "change": "Change vehicle",
+      "datesTitle": "Dates and delivery",
+      "payment": "Payment method",
+      "paymentNote": "The team confirms availability and sends you the payment details for the method you chose. There is no payment inside the app yet.",
+      "invoice": "Company invoice (NIF)",
+      "invoiceText": "Issue in the company's name",
+      "rental": "{count, plural, one {Rental (# day)} other {Rental (# days)}}",
+      "discount": "Discount",
+      "delivery": "Delivery",
+      "total": "Total",
+      "confirm": "Confirm booking · {method}"
+    },
+    "pay": {
+      "mcx_express": {
+        "title": "Multicaixa Express",
+        "text": "Pay from your phone",
+        "short": "MCX Express"
+      },
+      "mcx_reference": {
+        "title": "Multicaixa reference",
+        "text": "Pay at an ATM or in your bank app",
+        "short": "Reference"
+      },
+      "card": {
+        "title": "Visa / Mastercard",
+        "text": "International debit or credit",
+        "short": "Card"
+      },
+      "transfer": {
+        "title": "Bank transfer",
+        "text": "For companies",
+        "short": "Transfer"
+      }
+    },
+    "prefs": {
+      "title": "Preferences for the driver",
+      "ac": "Air conditioning",
+      "music": "Music",
+      "musicOptions": {
+        "silence": "Silence",
+        "soft": "Soft music",
+        "kizomba": "Kizomba / semba",
+        "radio": "Radio"
+      },
+      "language": "Language",
+      "languages": {
+        "pt": "Portuguese",
+        "en": "English",
+        "fr": "French"
+      },
+      "dress": "Driver's dress",
+      "dressOptions": {
+        "formal": "Suit (protocol)",
+        "smart": "Smart casual"
+      },
+      "water": "Bottled water"
+    },
+    "convoy": {
+      "title": "Convoy",
+      "indicative": "Indicative vehicle cost",
+      "quoteNote": "The team confirms availability and sends the final quote with drivers and coordination.",
+      "intro": "Choose the vehicles and how many. The team coordinates everything in one itinerary.",
+      "groups": {
+        "main": {
+          "wedding": "Couple's car",
+          "protocol": "Main vehicle"
+        },
+        "escort": {
+          "wedding": "Escort",
+          "protocol": "Escort and support"
+        },
+        "guests": {
+          "wedding": "Guests",
+          "protocol": "Delegation"
+        }
+      },
+      "summary": "{cars} vehicles · {seats} seats",
+      "indicativeShort": "Indicative · final quote by the team",
+      "continue": "Continue"
+    },
+    "trip": {
+      "you": "You",
+      "mapLabel": "Trip map",
+      "locationDenied": "No location access",
+      "showMe": "Show my location",
+      "pill": {
+        "booked": "Booked",
+        "en_route": "On the way",
+        "on_trip": "On trip",
+        "done": "Completed"
+      },
+      "signedOut": "Sign in to follow your bookings live.",
+      "booked": "Booking {reference} received!",
+      "title": {
+        "booked": "Your booking",
+        "en_route": "Your car is arriving",
+        "on_trip": "Have a good trip!",
+        "done": "Trip completed"
+      },
+      "driverRole": "E.CHABANGO driver",
+      "driverSoon": "The driver and plate appear here once the team assigns them.",
+      "progress": "Trip status",
+      "steps": {
+        "booked": "Booked",
+        "en_route": "On the way",
+        "on_trip": "On trip"
+      },
+      "history": "Other bookings",
+      "stage": {
+        "en_route": "On the way",
+        "delivered": "Handed over",
+        "returned": "Returned"
+      }
+    },
+    "sos": {
+      "title": "SOS 24/7",
+      "text": "Pick the problem. We send your location, plate and booking to the team and open WhatsApp.",
+      "kinds": {
+        "flat_tyre": "Flat tyre",
+        "accident": "Accident",
+        "breakdown": "Breakdown",
+        "replacement": "Replacement vehicle",
+        "other": "Other problem"
+      },
+      "sending": "Sending…",
+      "sent": "Alert sent to the team.",
+      "call": "Call",
+      "whatsappText": "SOS E.CHABANGO: I need assistance.",
+      "offline": "No internet? Call or text {phone}.",
+      "close": "Close",
+      "noLocation": "location unavailable",
+      "reference": "Booking",
+      "vehicle": "Vehicle",
+      "location": "Location"
+    },
+    "inspection": {
+      "title": "Digital inspection",
+      "subtitle": "Time-stamped photos",
+      "stage": {
+        "pickup": "Pickup",
+        "return": "Return"
+      },
+      "shots": {
+        "front": "Front",
+        "back": "Rear",
+        "left": "Left side",
+        "right": "Right side",
+        "odometer": "Odometer",
+        "fuel": "Fuel",
+        "other": "Other"
+      },
+      "error": "Could not send the photo. Try again.",
+      "hint": "Photograph the four sides, the odometer and the fuel gauge. It avoids disputes about scratches and the deposit."
+    },
+    "key": {
+      "title": "Digital key",
+      "text": "Show this code to the driver at handover.",
+      "used": "Handed over on {date}"
+    },
+    "events": {
+      "title": "Events and tourism",
+      "subtitle": "Tailor-made experiences",
+      "tabs": {
+        "weddings": "Weddings",
+        "protocol": "Protocol",
+        "tourism": "Tourism"
+      },
+      "vip": "VIP package",
+      "cortegeTitle": "Wedding cortège",
+      "coordination": "coordination",
+      "buildCortege": "Build cortège",
+      "wedding1": "Cars cleaned and decorated before the ceremony",
+      "wedding2": "Uniformed, punctual drivers",
+      "wedding3": "Guests carried in comfortable vans",
+      "protocolTitle": "Protocol service",
+      "protocolText": "For embassies, ministries and companies: delegations, escorts and transfers with uniformed drivers.",
+      "suggested": "Suggested",
+      "buildConvoy": "Build convoy",
+      "protocol1": "Several vehicles under one booking",
+      "protocol2": "Invoice in the company's name (NIF)",
+      "protocol3": "English and French-speaking drivers on request",
+      "routesTitle": "Trips in Angola",
+      "routeNote": "Trip",
+      "routesNote": "Pick a trip: we suggest the right vehicle and the team confirms the itinerary.",
+      "protocolShort": "Companies and embassies",
+      "fromPrice": "Mercedes S500 from {price}/day"
+    },
+    "routes": {
+      "duration": {
+        "day": "One day",
+        "weekend": "Weekend",
+        "multi": "Several days"
+      },
+      "miradouro-da-lua": {
+        "name": "Miradouro da Lua",
+        "region": "Belas, south of Luanda"
+      },
+      "cabo-ledo": {
+        "name": "Cabo Ledo",
+        "region": "Quiçama beaches"
+      },
+      "kissama": {
+        "name": "Quiçama Park",
+        "region": "Safari, Bengo"
+      },
+      "kalandula": {
+        "name": "Kalandula Falls",
+        "region": "Malanje"
+      },
+      "serra-da-leba": {
+        "name": "Serra da Leba",
+        "region": "Huíla, Lubango"
+      }
+    },
+    "profile": {
+      "saved": "Saved",
+      "remove": "Remove",
+      "addressLabel": "Type",
+      "addressLabels": {
+        "home": "Home",
+        "office": "Office",
+        "airport": "Airport",
+        "hotel": "Hotel",
+        "other": "Other"
+      },
+      "addressPlaceholder": "Address",
+      "add": "Add",
+      "company": "Company",
+      "nifError": "Check the company name and NIF.",
+      "docs": {
+        "id_card": "ID card",
+        "passport": "Passport",
+        "licence": "Driving licence"
+      },
+      "docStatus": {
+        "none": "Not sent",
+        "pending": "Being checked",
+        "verified": "Verified",
+        "rejected": "Rejected: send a clear photo"
+      },
+      "uploadError": "Could not send. Try again.",
+      "upload": "Upload",
+      "replace": "Replace",
+      "help": "Help",
+      "signedOut": "Sign in to save documents, addresses, companies and favourites.",
+      "mode": "Trip mode",
+      "documents": "Documents",
+      "docsPrivacy": "Private: only the E.CHABANGO team sees them, to check your identity.",
+      "billing": "Companies for invoices",
+      "addresses": "Frequent addresses",
+      "favorites": "Favourites",
+      "noFavorites": "Tap the heart on a vehicle to keep it here.",
+      "receipts": "Bookings and receipts",
+      "receiptsText": "Your trip history"
+    },
+    "club": {
+      "title": "Clube Chabango",
+      "tiers": {
+        "member": "Member",
+        "silver": "Silver",
+        "gold": "Gold"
+      },
+      "rentals": "{count, plural, one {# rental completed} other {# rentals completed}}",
+      "toNext": "{count, plural, one {# more rental to {tier}} other {# more rentals to {tier}}}",
+      "perks": {
+        "member": "Collect rentals to move up. E.CHABANGO announces the perks of each level.",
+        "silver": "Silver: priority service. More perks announced by E.CHABANGO.",
+        "gold": "Gold: first look at new fleet arrivals. More perks announced by E.CHABANGO."
+      }
+    }
   },
   "tabs": {
     "home": "Home",
     "fleet": "Fleet",
     "book": "Book",
     "services": "Services",
-    "account": "Account"
+    "account": "Account",
+    "events": "Events",
+    "trips": "Trips",
+    "profile": "Profile"
+  },
+  "driver": {
+    "title": "Driver",
+    "invalid": "This link is not valid or no longer active. Ask the team for a new one.",
+    "closed": "This booking is closed.",
+    "sharing": "Sharing location",
+    "share": "Share location",
+    "geoError": "Could not get the location. Turn on GPS and allow access.",
+    "lastSent": "Last position sent at {time}",
+    "shareHint": "The customer sees the car on the map. Keep this page open.",
+    "enRoute": "I'm on my way",
+    "handover": "Hand over the car",
+    "handoverHint": "Ask the customer for the 6-digit code shown in their app.",
+    "code": "Customer's code",
+    "confirm": "Confirm",
+    "codeError": "Wrong code. Check with the customer.",
+    "returned": "Car returned"
   }
 }

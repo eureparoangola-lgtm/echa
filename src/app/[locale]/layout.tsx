@@ -4,22 +4,22 @@ import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
-import { WhatsAppFloat } from "@/components/WhatsAppFloat";
-import { InstallBanner } from "@/components/InstallBanner";
-import { AppSplash } from "@/components/AppSplash";
-import { AppTopBar } from "@/components/AppTopBar";
-import { AppTabBar } from "@/components/AppTabBar";
 import { IOS_STARTUP_IMAGES } from "@/lib/startup-images";
 
-// Runs before the first paint: marks the installed app (html.app) and whether the splash was already shown
-// in this launch. "?app=1" previews the app look in a normal browser tab.
-const BOOT_SCRIPT = `(function(){try{var d=document.documentElement,s=sessionStorage;
-if(location.search.indexOf('app=1')>-1)s.setItem('ech-app','1');
-if(location.search.indexOf('app=0')>-1)s.removeItem('ech-app');
-if(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||s.getItem('ech-app'))d.classList.add('app');
-if(s.getItem('ech-splash'))d.classList.add('splash-done');else s.setItem('ech-splash','1');}catch(e){}})();
+// Runs before the first paint.
+// - Pages under /app are the installed app: html.app is set, and the splash plays once per launch.
+// - When the installed app lands on a website page (an old shortcut or notification), it moves to the
+//   matching app screen.
+// - The browser's install offer is kept for our own install banner.
+const BOOT_SCRIPT = `(function(){try{var d=document.documentElement,l=location,p=l.pathname,s=sessionStorage;
+var en=/^\\/en(\\/|$)/.test(p),b=en?p.slice(3)||'/':p,pre=en?'/en':'';
+var sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+var inApp=/^\\/app(\\/|$)/.test(b);
+if(sa&&!inApp&&!/^\\/(admin|motorista|reserva)(\\/|$)/.test(b)){
+var m=b==='/'?'/app/inicio':/^\\/frota/.test(b)?'/app'+b:/^\\/reservar(\\/|$)/.test(b)&&!/obrigado/.test(b)?'/app/reservar':/^\\/conta/.test(b)?'/app/perfil':/^\\/servicos/.test(b)?'/app/eventos':'/app/inicio';
+l.replace(pre+m+(m==='/app/reservar'?l.search:''));return}
+if(inApp){d.classList.add('app');if(sa)d.classList.add('standalone');
+if(s.getItem('ech-splash'))d.classList.add('splash-done');else s.setItem('ech-splash','1');}}catch(e){}})();
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e;window.dispatchEvent(new Event('bip'))});`;
 import "../globals.css";
 
@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
   };
 }
 
-export const viewport: Viewport = { themeColor: "#071d4f", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#030c24", viewportFit: "cover" };
 
 export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {
   const { locale } = await params;
@@ -57,16 +57,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
         <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
       </head>
       <body className="flex min-h-dvh flex-col">
-        <NextIntlClientProvider>
-          <AppSplash />
-          <Header />
-          <AppTopBar />
-          <main className="flex-1 app:pb-[calc(6rem+env(safe-area-inset-bottom))]">{children}</main>
-          <Footer />
-          <AppTabBar />
-          <WhatsAppFloat />
-          <InstallBanner />
-        </NextIntlClientProvider>
+        <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
     </html>
   );

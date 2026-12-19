@@ -5,6 +5,8 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
   images: { formats: ["image/avif", "image/webp"] },
+  // Inspection and document photos are shrunk in the browser first, but allow room for originals.
+  experimental: { serverActions: { bodySizeLimit: "9mb" } },
   async headers() {
     return [
       {

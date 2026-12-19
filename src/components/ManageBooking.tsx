@@ -1,7 +1,7 @@
 "use client";
 import { useActionState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { lookupBooking, type LookupState } from "@/app/[locale]/reserva/actions";
+import { lookupBooking, type LookupState } from "@/app/[locale]/(site)/reserva/actions";
 import { formatDateTime, formatKz } from "@/lib/format";
 import { whatsappLink } from "@/lib/whatsapp";
 import { StatusBadge } from "./StatusBadge";
